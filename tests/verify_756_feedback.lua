@@ -748,7 +748,7 @@ do
   local total_nodes = 0
   for _ in pairs(sb.by_id) do total_nodes = total_nodes + 1 end
   check("k_756_garbage_controls_removed_and_zero_miss",
-    (#leftovers == 0) and (miss_calls == 0) and (total_nodes == 7859),
+    (#leftovers == 0) and (miss_calls == 0) and (total_nodes == (tonumber(arg[4]) or 7859)),
     { leftovers = #leftovers, miss_calls = miss_calls, total_nodes = total_nodes })
 end
 

@@ -1,0 +1,10 @@
+{
+  "baseCommit": "6bbcb8a6a9d9",
+  "baseSha256": "03176a5aa9a52c115ae4a95f4f7e133a3dfcdb1d1498ed742a6d504a93a415d5",
+  "sha256": "3c6b9119a0e72915ef05d436490916cd53edc9ee266c1a7c9e199373ca0a7e18",
+  "controls": 7860,
+  "rows": 9,
+  "gapsVerified": 16,
+  "frameGap": 5,
+  "newControl": "td.l2.page.3.ico.hint631.bg"
+}
