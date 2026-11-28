@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "totalChecks": 15,
+  "checks": [
+    {"name": "legacy_M740_compat_wallet", "ok": true, "detail": "coins=61 clues=1 pos=1 jimi=0"},
+    {"name": "shop_shelf_jimi_visible", "ok": true, "detail": "57 shelf leaves + hit.jimi lit"},
+    {"name": "jimi_stage_hidden_before_pick", "ok": true, "detail": "stage off before pick"},
+    {"name": "jimi_picked_ui_and_price", "ok": true, "detail": "price=5 调查币 owned=持有 0 只"},
+    {"name": "jimi_stage_active_act1", "ok": true, "detail": "stage=on, body.p1=on, eye_calm=on"},
+    {"name": "all_5_acts_and_keyframes_verified", "ok": true, "detail": "bodySpan=13.51 maxWingR=81.8 minWingL=-83.8 maxHatY=40.71"},
+    {"name": "switch_to_clue_749_under_jimi_on", "ok": true, "detail": "stage=off, body.p1=off, under.jimi.1=on"},
+    {"name": "after_749_settle_under_jimi_off", "ok": true, "detail": "under.jimi.1=off after settle"},
+    {"name": "inactive_steady_zero_jimi_writes", "ok": true, "detail": "jimi_writes_delta=0"},
+    {"name": "buy_confirm_popup_unit", "ok": true, "detail": "花费 5 调查币　·　购买 1 只"},
+    {"name": "trade_buy_jimi_accepted", "ok": true, "detail": "ok=true msg=正在核对交易"},
+    {"name": "archive_encoded_with_J1", "ok": true, "detail": "state_code=M740~T7~@tutorial~E127,1,0,-,1,0,-,0J1"},
+    {"name": "wallet_after_buy_jimi", "ok": true, "detail": "coins=56 clues=1 pos=1 jimi=1 status=星穹叽米已入包"},
+    {"name": "bag_jimi_slot_visible", "ok": true, "detail": "qty=×1"},
+    {"name": "bag_jimi_selected_detail", "ok": true, "detail": "title=星穹叽米 meta=持有 1 只"}
+  ]
+}

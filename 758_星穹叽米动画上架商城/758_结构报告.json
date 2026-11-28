@@ -1,0 +1,93 @@
+{
+  "baseGil": "757_教程图文间距与提示图标.gil",
+  "baseSha256": "3c6b9119a0e72915ef05d436490916cd53edc9ee266c1a7c9e199373ca0a7e18",
+  "outGil": "758_星穹叽米动画上架商城.gil",
+  "outSha256": "bd5764d8ffd30c1377b474f46294bb1cca499e5dcd0accb514df0ccb204f6142",
+  "baseControls": 7860,
+  "addedControls": 258,
+  "totalControls": 8118,
+  "referenceSource": "《崩坏：星穹铁道》2.5前瞻特别节目(BV1ox4y1s71J) & 1.1/1.2前瞻演播室官方2D叽米实帧",
+  "jimiFitSummary": {
+    "hatCrown": {
+      "raw": 14,
+      "opt": 4,
+      "coverage": 100,
+      "overflow": 0
+    },
+    "hatFeatherRim": {
+      "raw": 14,
+      "opt": 4,
+      "coverage": 100,
+      "overflow": 0
+    },
+    "hatFeather": {
+      "raw": 14,
+      "opt": 4,
+      "coverage": 99.23,
+      "overflow": 0
+    },
+    "capeRim": {
+      "raw": 14,
+      "opt": 5,
+      "coverage": 99.68,
+      "overflow": 0
+    },
+    "capeMain": {
+      "raw": 14,
+      "opt": 5,
+      "coverage": 99.54,
+      "overflow": 0
+    },
+    "collarR": {
+      "raw": 14,
+      "opt": 4,
+      "coverage": 99.7,
+      "overflow": 0
+    },
+    "jabot": {
+      "raw": 14,
+      "opt": 4,
+      "coverage": 98.9,
+      "overflow": 0
+    },
+    "wingTipL": {
+      "raw": 14,
+      "opt": 4,
+      "coverage": 95.19,
+      "overflow": 0
+    },
+    "wingTipR": {
+      "raw": 14,
+      "opt": 4,
+      "coverage": 95.19,
+      "overflow": 0
+    },
+    "beakClosed": {
+      "raw": 9,
+      "opt": 1,
+      "coverage": 100,
+      "overflow": 0
+    },
+    "sweatCone": {
+      "raw": 9,
+      "opt": 1,
+      "coverage": 100,
+      "overflow": 0
+    }
+  },
+  "jimiStageBones": 10,
+  "jimiStageLeaves": 140,
+  "jimiShelfIconLeaves": 33,
+  "jimiUnderIconLeaves": 33,
+  "jimiBagIconLeaves": 33,
+  "shopPrice": 5,
+  "animPeriodSec": 10,
+  "animActs": [
+    "Act1_演播室冷静开场致意",
+    "Act2_播报讲解张嘴点头",
+    "Act3_弯月笑眼展翅欢呼",
+    "Act4_双翅大张全睁大眼",
+    "Act5_闭目沉思流汗微笑收尾"
+  ],
+  "allOpaque255": true
+}
