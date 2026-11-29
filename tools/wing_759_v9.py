@@ -52,7 +52,11 @@ def basis(yaw,roll):
     a,b=np.radians([yaw,roll]); return np.array([[np.cos(b)*np.cos(a),-np.sin(b)],[np.sin(b)*np.cos(a),np.cos(b)]])
 
 def rig(angles):
-    root,distal,roll=angles; near=basis(root,roll); far=basis(distal,roll); hinge=shoulder+near[:,0]*wrist; layers=[]
+    root,distal,roll=angles
+    return draw_wing(basis(root,roll),basis(distal,roll))
+
+def draw_wing(near,far):
+    hinge=shoulder+near[:,0]*wrist; layers=[]
     for i,(mat,org,offset) in enumerate([(near,shoulder,0),(far,hinge,wrist)]):
         img=Image.new('RGBA',(W*4,H*4)); d=ImageDraw.Draw(img)
         for c,p in parts[i]:
@@ -170,7 +174,76 @@ if source.get('wholeLift'):
         return travel(1,0,smooth((f-109)/16))
     render, end, hold, tuck = whole_lift, 125, 77, 109
     checkpoints = [(0,0),(14,4),(47,3),(77,3),(109,4),(125,0)]
-if source.get('board'):
+if source.get('unifiedRig'):
+    board=json.loads(Path(source['board']).read_text('utf-8-sig'))
+    body=rgba(paint(board['body']))
+    # 肩朝向、腕外朝向、屏幕转角。K2/K4 直接采用审稿06铰链角度。
+    # 回落保持 K4 的腕折角，以肩为轴带同一片翼面转向腹侧。
+    times=np.array([0,14,32,46,76,88,102,117,131,145,160])
+    knots=np.array([angles[0], [38,50,12], [46,149,-17], angles[2], angles[2],
+                    [42,155,3], [42,155,65], [42,155,114],
+                    [47,103,70], [24,38,-12], angles[0]])
+    # 单调 Hermite 插值。相邻区间同向时共享速度，反向及停留时速度为零。
+    rates=np.diff(knots,axis=0)/np.diff(times)[:,None]
+    slopes=np.zeros_like(knots,dtype=float)
+    for i in range(1,len(times)-1):
+        a,b=rates[i-1:i+1]; moving=a*b>0
+        slopes[i,moving]=2*a[moving]*b[moving]/(a[moving]+b[moving])
+    def lower_spread(f):
+        # 在两个审定投影之间逐顶点移动。纵向先离喙，横向稍晚展平，
+        # 全段共用肩点与腕缝，主羽尖在两个方向都不越过终点。
+        t=(f-76)/(160-76)
+        down=smooth(min(t/.80,1.0))
+        spread=smooth(max((t-.12)/.88,0.0))
+        weights=np.array([[spread],[down]])
+        root,distal,roll=angles[2]
+        open_root,open_distal,open_roll=angles[0]
+        near,far=draw_wing(mix(basis(root,roll),basis(open_root,open_roll),weights),
+                           mix(basis(distal,roll),basis(open_distal,open_roll),weights))
+        rear=over(body,over(far,near)); ahead=over(far,over(body,near))
+        # 腕外羽面经过侧视窄边时交回身体后层。
+        return mix(ahead,rear,smooth(np.clip((spread-.35)/.30,0,1)))
+
+    def articulated(f):
+        if source.get('lowerSpread') and f>76:
+            return lower_spread(f)
+        i=min(np.searchsorted(times,f,side='right')-1,len(times)-2)
+        dt=times[i+1]-times[i]; t=(f-times[i])/dt
+        joints=mix(knots[i],knots[i+1],smooth(t))+dt*t*(1-t)*((1-t)*slopes[i]-t*slopes[i+1])
+        near,far=rig(joints)
+        # 只在腕外羽面经过侧面时交接遮挡，近翼始终连在肩后。
+        rear=over(body,over(far,near)); ahead=over(far,over(body,near))
+        return mix(rear,ahead,smooth(np.clip((joints[1]-70)/40,0,1)))
+    images=[pack(articulated(f)) for f in range(times[-1]+1)]
+    assert np.array_equal(images[0],images[-1])
+    assert all(np.array_equal(im,images[46]) for im in images[46:77])
+    assert images[46][39,27-X0]!=pack(body)[39,27-X0], '遮喙翼没有盖到审稿标记点'
+    if source.get('sideCycle'):
+        # 收翼时横向逐渐缩短，外羽下移；腕缝和肩点随同一变换保持连接。
+        # 最后几格只在翼面已贴近身侧时交给商城的原静止翼。
+        def side_transition(amount):
+            if amount <= 0: return images[0]
+            if amount >= 1: return rest32
+            t=smooth(amount)
+            mat=np.array([[1-.81*t,0],[-.42*t,1-.48*t]])
+            near,far=draw_wing(mat,mat)
+            moving=over(body,over(far,near))
+            settle=smooth(np.clip((t-.65)/.35,0,1))
+            return pack(mix(moving,rest,settle))
+        opening=[side_transition(1-f/24) for f in range(24)]
+        baked_flap=source.get('bakedFlap',False)
+        close_frames=18 if baked_flap else 32
+        closing=[side_transition(f/close_frames) for f in range(1,close_frames+1)]
+        images=opening+images+closing
+        if baked_flap:
+            # 以身侧为起落点，小幅复用同一肩点和六羽，只舒展约半程。
+            flap=[side_transition(1-.50*math.sin(math.pi*f/30)**2) for f in range(1,31)]
+            images+=flap
+            assert np.array_equal(flap[-1],rest32)
+            assert np.count_nonzero(((flap[14]>>24)>127)!=((rest32>>24)>127))>=30
+        assert np.array_equal(images[0],rest32) and np.array_equal(images[-1],rest32)
+    if source.get('framesFile'): np.save(source['framesFile'],images)
+elif source.get('board'):
     board=json.loads(Path(source['board']).read_text('utf-8-sig'))
     body=rgba(paint(board['body']))
     poses=board['poses']; lift_checks=board['primaryFeatherCheck']
