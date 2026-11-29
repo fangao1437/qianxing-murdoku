@@ -1,16 +1,8 @@
-// 758_v3：基于 757_教程图文间距与提示图标.gil，围绕「比例、头部、面部、翅膀」四项全面精修《崩坏：星穹铁道》官方前瞻 3/4 视角高精细度「星穹叽米」复杂动画项目并正式上架调查商城第 3 货架：
-//   1. 官方前瞻 2D 标准 3/4 视角高精细度原生图元精确拟合（严格对照 2.5 前瞻特别节目 BV1ox4y1s71J idx=19/20/53/54/55 实帧）：
-//      - 比例重修：细赛璐珞描边（2.4–2.8u），饱满圆头 + 优雅梨形圆腹（头宽 118 / 腹宽 130）+ 41% 占比宏大高顶礼帽，彻底消除粗黑圆团贴纸感；
-//      - 头部重修：大斜角（-17°）微喇叭高顶黑礼帽紧贴右后脑勺，配蓬松双层卷翘大白羽、宽宝蓝金边缎带与 8 瓣复古金花徽章；
-//      - 面部重修：1.91× 宽眼距舒展眉眼 + 31.5×26.5 饱满清冷黄绿大眼（上睑精准平切 ~30% + 上睑阴影深橄榄绿/嫩黄绿/亮白绿 4 层渐变 + 大圆黑瞳双高光）+ 居中嵌入双眼下缘的圆润黑钩喙；
-//      - 翅膀重修：重构为流畅弧形前缘 + 末端 4 瓣顺滑收尖飞羽 + 双排雪鸮浅灰横斑，收拢自然贴身、抬翼优雅舒展、全展翼展达 1.9× 身宽；
-//      - 14 块关键异形凸多边形全部由 fit-primitive-shape.mjs (A+B+C) + 内接矩形兜底 + 少控件优化生成，零溢出；
-//      - 100% 仅使用千星官方白名单图元（100001 / 100002 / 100003）与 alpha=0xFF 实色（零半透明叠片）；
-//   2. 分层骨骼 + 有限表情关键帧复合复杂动画（完全继承 749_v8 最新动画框架，禁用 game.Tween）：
-//      - 10 级骨骼容器挂在 econ.shop736.anim.top 内的独立舞台 econ.shop736.jimi.stage（精确 Z-order：wingR 在体后，capeL/wingL/face/hat 在体前）；
-//      - 纯 OnUpdate(dt) 解析物理驱动 5 幕前瞻直播真实动作循环（10.0s C1 无缝闭环）；
-//      - 严格逐叶子显式开/关（兼容真机 SetVisible 不级联与 _enforce_hidden_subtrees），非活跃帧 0 次引擎 API 调用，全量登记 STATIC_PATH_655 O(1) 路由；
-//   3. 完整上架调查商城与调查背包 + 玩家存档持久化闭环（保留 758 原版与 758_v2，输出 758_v3）。
+// 758_v7：完全按官方 2.5 前瞻实帧重新拟合叽米的剪影、材质与动作比例：
+//   1. 回到官方暖黑、深靛蓝、古铜金和暖黄绿眼眸，避免低分辨率下帽身、胸针与披风抢视觉焦点；
+//   2. 帽筒压至官方约 35%–37% 总高，白羽改为横向蓬松弯月，白腹恢复梨形主体面积；
+//   3. 双翼按 idx54 的柔软展开弧线缩短飞羽，眼喙按 idx19/20 的 3/4 近远关系重拟合；
+//   4. 舞台、货架、旧纸和背包继续共用同一套官方图元拟合，输出 758_v7。
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -31,9 +23,9 @@ const baseGil = path.join(baseDir, '757_教程图文间距与提示图标.gil');
 const outDir = process.argv[2] && !process.argv[2].startsWith('--')
   ? path.resolve(process.argv[2])
   : path.join(repo, '758_星穹叽米动画上架商城');
-const outGil = path.join(outDir, '758_星穹叽米动画上架商城_v3.gil');
+const outGil = path.join(outDir, '758_星穹叽米动画上架商城_v7.gil');
 
-if (!overwrite) assert(!fs.existsSync(outGil), '758_v3 输出已存在，如需覆盖请传 --overwrite：' + outGil);
+if (!overwrite) assert(!fs.existsSync(outGil), '758_v7 输出已存在，如需覆盖请传 --overwrite：' + outGil);
 fs.mkdirSync(outDir, { recursive: true });
 
 const sha = (b) => createHash('sha256').update(b).digest('hex');
@@ -44,42 +36,43 @@ assert.equal(
   '基准 757 SHA256 不匹配'
 );
 
-// ── 1. 官方前瞻 2D 3/4 视角叽米实测色板与原生图元精确拟合（v3 高精细版） ──
+// ── 1. 官方前瞻 2D 朝左 3/4 视角叽米实测精准色板与原生图元精确拟合（v5） ──
 const PAL = {
-  ink:          '#262028',
-  inkSoft:      '#3D3542',
-  featherWhite: '#FCFBFD',
-  featherCream: '#F7F6F7',
-  featherShade: '#E2E1EC',
-  featherDeep:  '#CBC9D8',
-  featherSpot:  '#A3A0B3',
-  featherSpotLt:'#BDBAC9',
-  hatDark:      '#231F2A',
-  hatMid:       '#332E40',
-  hatHi:        '#524B66',
-  hatBand:      '#314B9C',
-  hatBandHi:    '#5779D8',
-  hatBandDark:  '#1E306E',
-  capeNavy:     '#2A3B7A',
-  capeMid:      '#4058AA',
-  capeDark:     '#1B2450',
+  ink:          '#241F24',
+  inkSoft:      '#3B343D',
+  featherWhite: '#FDFDFD',
+  featherCream: '#F7F5F6',
+  featherShade: '#D3CFD3',
+  featherDeep:  '#BEB9BC',
+  featherSpot:  '#A6A2A7',
+  featherSpotLt:'#C0BBC0',
+  hatDark:      '#252026',
+  hatMid:       '#342E36',
+  hatHi:        '#4A444E',
+  hatBand:      '#2E347A',
+  hatBandHi:    '#4550A6',
+  hatBandDark:  '#1C1F52',
+  capeNavy:     '#2E3888',
+  capeMid:      '#4352B0',
+  capeDark:     '#1E235A',
   capeLining:   '#171A32',
-  gold:         '#E0BE64',
-  goldHi:       '#F8E6AA',
-  goldDark:     '#967430',
-  eyeShadow:    '#486545',
-  eyeDarkGreen: '#638858',
-  eyeGreen:     '#95BE80',
-  eyeBright:    '#CEE6A6',
-  eyeGlow:      '#EEFADE',
-  eyePupil:     '#211B24',
-  beakDark:     '#251F28',
-  beakHi:       '#6B6375',
+  gold:         '#BC9E72',
+  goldHi:       '#D8C29C',
+  goldDark:     '#7E6648',
+  eyeShadow:    '#4F6C49',
+  eyeDarkGreen: '#6B9362',
+  eyeGreen:     '#A4BC84',
+  eyeBright:    '#CDDAA2',
+  eyeGlow:      '#E4ECC2',
+  eyePupil:     '#201B22',
+  beakDark:     '#231E24',
+  beakHi:       '#6B6370',
   mouthPink:    '#DC7784',
   mouthDeep:    '#8D3C49',
-  sweatBlue:    '#64C4F7',
-  sweatHi:      '#E0F6FF',
-  sparkGold:    '#F8D866',
+  sweatBlue:    '#62C4F6',
+  sweatHi:      '#E4F7FF',
+  sparkGold:    '#E2A428',
+  sparkRim:     '#7E5414',
   groundShadow: '#C7AD8B',
 };
 
@@ -206,20 +199,20 @@ function fitConvexPart(name, poly, color, { useRectPad = true, maxEls = 5, minCo
 }
 
 const fitted = {
-  hatCrownRim:   fitConvexPart('hatCrownRim',   [[-39, -66], [39, -66], [26.5, -2], [-26.5, -2]],  PAL.ink,         { useRectPad: true,  maxEls: 5, minCov: 99.6 }),
-  hatCrown:      fitConvexPart('hatCrown',      [[-36.5,-63.5],[36.5,-63.5],[24.5,-3],[-24.5,-3]], PAL.hatDark,     { useRectPad: true,  maxEls: 5, minCov: 99.6 }),
-  featherBaseRim:fitConvexPart('featherBaseRim',[[-20, -10], [-58, -24], [-48, -44], [-14, -20]],  PAL.ink,         { useRectPad: false, maxEls: 4, minCov: 99.2 }),
-  featherBase:   fitConvexPart('featherBase',   [[-21, -11.5],[-55, -25], [-46, -42], [-15.5,-20.5]], PAL.featherWhite,{ useRectPad: false, maxEls: 4, minCov: 99.2 }),
-  capeLRim:      fitConvexPart('capeLRim',      [[-50, -9],  [6, 0], [-5, 36], [-56, 31], [-62, 8]],PAL.ink,        { useRectPad: true,  maxEls: 6, minCov: 99.3 }),
-  capeLMain:     fitConvexPart('capeLMain',     [[-48, -7],  [4, 1.5],[-6.5,33.5],[-53.5,28.5],[-59.5,9]], PAL.capeNavy, { useRectPad: true, maxEls: 6, minCov: 99.3 }),
-  capeRRim:      fitConvexPart('capeRRim',      [[6, -1], [38, -9], [46, 10], [30, 27], [10, 14]], PAL.ink,         { useRectPad: true,  maxEls: 5, minCov: 99.2 }),
-  capeRMain:     fitConvexPart('capeRMain',     [[7.5, 0.5],[36, -7], [43.5, 9], [28.5,24.5],[11.5,12.5]], PAL.capeNavy, { useRectPad: true, maxEls: 5, minCov: 99.2 }),
-  lapelL:        fitConvexPart('lapelL',        [[-32, -8], [-1, 2], [-9, 16], [-35, 6]],          PAL.hatDark,     { useRectPad: false, maxEls: 4, minCov: 99.2 }),
-  lapelR:        fitConvexPart('lapelR',        [[5, 1], [28, -7], [30, 5], [10, 14]],             PAL.hatDark,     { useRectPad: false, maxEls: 4, minCov: 99.2 }),
-  jabotRim:      fitConvexPart('jabotRim',      [[-7.5, 0], [9.5, 0], [11.5, 16.5], [1, 21], [-9.5, 16.5]], PAL.ink,{ useRectPad: true,  maxEls: 5, minCov: 99.2 }),
-  jabotBody:     fitConvexPart('jabotBody',     [[-6.0, 1.8],[8.0, 1.8],[9.8, 15.0], [1, 19.0], [-7.8, 15.0]], PAL.featherWhite, { useRectPad: true, maxEls: 5, minCov: 99.2 }),
-  beakClosed:    fitConvexPart('beakClosed',    [[-7.2, -2.0], [7.6, -2.0], [0.6, 8.8]],           PAL.beakDark,    { useRectPad: false, maxEls: 2, minCov: 99.5 }),
-  sweatCone:     fitConvexPart('sweatCone',     [[0, -14], [7, 1], [-7, 1]],                       PAL.sweatBlue,   { useRectPad: false, maxEls: 2, minCov: 99.5 }),
+  hatCrownRim:   fitConvexPart('hatCrownRim',   [[-31, -46], [31, -46], [23, -2], [-23, -2]],       PAL.ink,         { useRectPad: true,  maxEls: 5, minCov: 99.6 }),
+  hatCrown:      fitConvexPart('hatCrown',      [[-28.8,-44], [28.8,-44], [20.8,-3], [-20.8,-3]],   PAL.hatDark,     { useRectPad: true,  maxEls: 5, minCov: 99.6 }),
+  featherBaseRim:fitConvexPart('featherBaseRim',[[-15, -10], [-54, -17], [-48, -36], [-18, -28]],    PAL.ink,         { useRectPad: false, maxEls: 4, minCov: 99.2 }),
+  featherBase:   fitConvexPart('featherBase',   [[-16, -11.5],[-51, -18.5],[-46, -33],[-18, -25]],  PAL.featherWhite,{ useRectPad: false, maxEls: 4, minCov: 99.2 }),
+  capeRRim:      fitConvexPart('capeRRim',      [[14, -5],  [35, -8], [40, 7],  [31, 16], [18, 9]],  PAL.ink,         { useRectPad: true,  maxEls: 5, minCov: 99.2 }),
+  capeRMain:     fitConvexPart('capeRMain',     [[15.8,-3.5],[33.2,-6.2],[38,6.5],[29.5,14.2],[19.5,7.8]], PAL.capeNavy,{ useRectPad: true,  maxEls: 5, minCov: 99.2 }),
+  capeLRim:      fitConvexPart('capeLRim',      [[-40, -6], [-28, -3], [-29, 6], [-39, 8], [-43, 2]], PAL.ink,      { useRectPad: true,  maxEls: 5, minCov: 99.2 }),
+  capeLMain:     fitConvexPart('capeLMain',     [[-38, -4.5],[-29, -1],[-30,5],[-38,6],[-41,2]], PAL.capeNavy, { useRectPad: true, maxEls: 5, minCov: 99.2 }),
+  lapelL:        fitConvexPart('lapelL',        [[-20, -4], [-6, 1], [-10, 7], [-22, 2]],          PAL.hatDark,     { useRectPad: false, maxEls: 4, minCov: 99.2 }),
+  lapelR:        fitConvexPart('lapelR',        [[3, 1],   [19, -5], [21, 2],  [8, 7]],            PAL.hatDark,     { useRectPad: false, maxEls: 4, minCov: 99.2 }),
+  jabotRim:      fitConvexPart('jabotRim',      [[-5.0, 0], [5.0, 0], [6.2, 10.6], [0, 13.4], [-6.2, 10.6]], PAL.ink, { useRectPad: true,  maxEls: 5, minCov: 99.2 }),
+  jabotBody:     fitConvexPart('jabotBody',     [[-3.8, 1.4],[3.8,1.4],[5.0, 9.2],[0, 11.8], [-5.0, 9.2]], PAL.featherWhite, { useRectPad: true, maxEls: 5, minCov: 99.2 }),
+  beakClosed:    fitConvexPart('beakClosed',    [[-4.8, -1.5], [4.8, -1.5], [0, 6.2]],                 PAL.beakDark,    { useRectPad: false, maxEls: 2, minCov: 99.5 }),
+  sweatCone:     fitConvexPart('sweatCone',     [[0, -12], [6.0, 1], [-6.0, 1]],                     PAL.sweatBlue,   { useRectPad: false, maxEls: 2, minCov: 99.5 }),
 };
 fs.rmSync(fitTmp, { recursive: true, force: true });
 
@@ -231,360 +224,384 @@ const fromFit = (fitObj, dx = 0, dy = 0, tag = '') =>
 
 function makeSmoothWing(side, prefix) {
   const s = side;
-  const sc = s === -1 ? 1.0 : 0.92;
+  const sc = s === -1 ? 0.86 : 0.89;
   return [
-    E(s * 17 * sc, 48 * sc, 13.5 * sc, 42 * sc, PAL.ink,          s * -16, `${prefix}_f1r`),
-    E(s * 11 * sc, 54 * sc, 14.0 * sc, 42 * sc, PAL.ink,          s * -8,  `${prefix}_f2r`),
-    E(s *  4 * sc, 55 * sc, 13.5 * sc, 38 * sc, PAL.ink,          s *  1,  `${prefix}_f3r`),
-    E(s * -2 * sc, 50 * sc, 12.5 * sc, 32 * sc, PAL.ink,          s *  9,  `${prefix}_f4r`),
-    E(s * 11 * sc, 24 * sc, 32 * sc, 60 * sc, PAL.ink,            s * -12, `${prefix}_m1r`),
-    E(s *  5 * sc, 10 * sc, 28 * sc, 34 * sc, PAL.ink,            s * -18, `${prefix}_m2r`),
-    E(s * 16.5*sc, 47.5*sc, 10.2 * sc, 38 * sc, PAL.featherShade, s * -16, `${prefix}_f1s`),
-    E(s * 10.8*sc, 53.5*sc, 10.8 * sc, 38 * sc, PAL.featherShade, s * -8,  `${prefix}_f2s`),
-    E(s *  4.0*sc, 54.5*sc, 10.2 * sc, 34 * sc, PAL.featherShade, s *  1,  `${prefix}_f3s`),
-    E(s * -1.8*sc, 49.5*sc,  9.2 * sc, 28 * sc, PAL.featherShade, s *  9,  `${prefix}_f4s`),
-    E(s * 15.5*sc, 46.0*sc,  9.2 * sc, 35 * sc, PAL.featherWhite, s * -16, `${prefix}_f1w`),
-    E(s *  9.8*sc, 52.0*sc,  9.6 * sc, 35 * sc, PAL.featherWhite, s * -8,  `${prefix}_f2w`),
-    E(s *  3.2*sc, 53.0*sc,  9.2 * sc, 31 * sc, PAL.featherWhite, s *  1,  `${prefix}_f3w`),
-    E(s * -2.2*sc, 48.0*sc,  8.2 * sc, 25 * sc, PAL.featherWhite, s *  9,  `${prefix}_f4w`),
-    E(s * 10.5*sc, 24 * sc, 28.5 * sc, 56 * sc, PAL.featherShade, s * -12, `${prefix}_m1s`),
-    E(s *  5.0*sc, 10 * sc, 24.5 * sc, 30 * sc, PAL.featherShade, s * -18, `${prefix}_m2s`),
-    E(s *  9.0*sc, 22 * sc, 26.0 * sc, 52 * sc, PAL.featherWhite, s * -12, `${prefix}_m1w`),
-    E(s *  4.5*sc,  9 * sc, 22.5 * sc, 28 * sc, PAL.featherWhite, s * -18, `${prefix}_m2w`),
-    E(s * 10 * sc, 15 * sc, 10.5 * sc, 3.4* sc, PAL.featherSpot,  s * -16, `${prefix}_sp1`),
-    E(s * 14 * sc, 25 * sc, 11.0 * sc, 3.5* sc, PAL.featherSpot,  s * -14, `${prefix}_sp2`),
-    E(s *  8 * sc, 32 * sc, 10.0 * sc, 3.3* sc, PAL.featherSpotLt,s * -10, `${prefix}_sp3`),
-    E(s * 13 * sc, 41 * sc, 10.0 * sc, 3.2* sc, PAL.featherSpotLt,s * -12, `${prefix}_sp4`),
-    E(s *  6 * sc, 45 * sc,  9.0 * sc, 3.0* sc, PAL.featherSpotLt,s *  -4, `${prefix}_sp5`),
+    E(s *  8.0 * sc, 27 * sc,  8.4 * sc, 18.0* sc, PAL.ink,          s * -18, `${prefix}_f1r`),
+    E(s *  4.8 * sc, 31 * sc,  9.0 * sc, 20.0* sc, PAL.ink,          s *  -9, `${prefix}_f2r`),
+    E(s *  0.8 * sc, 32 * sc,  8.8 * sc, 19.0* sc, PAL.ink,          s *   0, `${prefix}_f3r`),
+    E(s * -2.4 * sc, 29 * sc,  8.0 * sc, 16.0* sc, PAL.ink,          s *   9, `${prefix}_f4r`),
+    E(s *  5.2 * sc, 15 * sc, 17.5 * sc, 31.0* sc, PAL.ink,          s * -11, `${prefix}_m1r`),
+    E(s *  2.4 * sc,  7 * sc, 16.0 * sc, 20.0* sc, PAL.ink,          s * -17, `${prefix}_m2r`),
+    E(s *  7.6 * sc, 26.5*sc,  6.2 * sc, 15.5* sc, PAL.featherShade, s * -18, `${prefix}_f1s`),
+    E(s *  4.5 * sc, 30.5*sc,  6.8 * sc, 17.5* sc, PAL.featherShade, s *  -9, `${prefix}_f2s`),
+    E(s *  0.7 * sc, 31.5*sc,  6.6 * sc, 16.5* sc, PAL.featherShade, s *   0, `${prefix}_f3s`),
+    E(s * -2.3 * sc, 28.5*sc,  6.0 * sc, 13.5* sc, PAL.featherShade, s *   9, `${prefix}_f4s`),
+    E(s *  7.0 * sc, 25.5*sc,  5.5 * sc, 14.0* sc, PAL.featherWhite, s * -18, `${prefix}_f1w`),
+    E(s *  4.0 * sc, 29.5*sc,  5.8 * sc, 15.5* sc, PAL.featherWhite, s *  -9, `${prefix}_f2w`),
+    E(s *  0.6 * sc, 30.5*sc,  5.6 * sc, 14.5* sc, PAL.featherWhite, s *   0, `${prefix}_f3w`),
+    E(s * -2.5 * sc, 27.5*sc,  5.2 * sc, 12.0* sc, PAL.featherWhite, s *   9, `${prefix}_f4w`),
+    E(s *  4.8 * sc, 15 * sc, 14.8 * sc, 28.0* sc, PAL.featherShade, s * -11, `${prefix}_m1s`),
+    E(s *  2.2 * sc,  7 * sc, 13.5 * sc, 17.5* sc, PAL.featherShade, s * -17, `${prefix}_m2s`),
+    E(s *  4.2 * sc, 14.0*sc, 13.4 * sc, 26.0* sc, PAL.featherWhite, s * -11, `${prefix}_m1w`),
+    E(s *  2.0 * sc,  6.5*sc, 12.2 * sc, 16.0* sc, PAL.featherWhite, s * -17, `${prefix}_m2w`),
+    E(s *  5.8 * sc, 10.5*sc,  7.2 * sc,  2.5* sc, PAL.featherSpot,  s * -14, `${prefix}_sp1`),
+    E(s *  7.8 * sc, 18.0*sc,  7.6 * sc,  2.5* sc, PAL.featherSpot,  s * -12, `${prefix}_sp2`),
+    E(s *  4.0 * sc, 23.0*sc,  6.8 * sc,  2.4* sc, PAL.featherSpotLt,s *  -8, `${prefix}_sp3`),
+    E(s *  7.0 * sc, 28.5*sc,  6.8 * sc,  2.4* sc, PAL.featherSpotLt,s * -12, `${prefix}_sp4`),
   ];
 }
 
-// ── 2. 官方前瞻 2D 3/4 视角高精细度叽米 10 级分层骨骼模型（v3） ──
+// ── 2. 官方前瞻 2D 朝左 3/4 视角紧凑竖梨形高精叽米 10 级分层骨骼模型（v6） ──
 const OFFICIAL_JIMI_RIG = {
   shadow: {
-    parent: 'stage', cx: -2, cy: 78,
+    parent: 'stage', cx: 0, cy: 82,
     parts: [
-      E(0, 0, 126, 17, PAL.groundShadow, 0, 'ground_shadow'),
-      E(2, 0, 88,  10, '#B39672', 0, 'ground_shadow_core'),
-    ],
-  },
-  wingR: {
-    parent: 'body', cx: 47, cy: 13, rot0: -8,
-    parts: makeSmoothWing(1, 'wr'),
-  },
-  body: {
-    parent: 'stage', cx: 0, cy: 18,
-    parts: [
-      E(-27, 56, 8.0, 10.5, PAL.ink, 18,  'cl_l1'),
-      E(-19, 58, 8.5, 11.5, PAL.ink, 3,   'cl_l2'),
-      E(-11, 57, 7.5, 10.0, PAL.ink,-14,  'cl_l3'),
-      E(-19, 55, 3.2, 3.0,  PAL.beakHi,0, 'cl_lhi'),
-      E(19,  57, 7.2, 9.8,  PAL.ink, 14,  'cl_r1'),
-      E(26,  58, 7.8, 10.8, PAL.ink, -3,  'cl_r2'),
-      E(33,  56, 7.2, 9.8,  PAL.ink,-18,  'cl_r3'),
-      E(26,  55, 2.8, 2.8,  PAL.beakHi,0, 'cl_rhi'),
-
-      E(-2,  19, 130, 94, PAL.ink, 1,   'owl_lo_rim'),
-      E(2,  -17, 118, 86, PAL.ink, -1,  'owl_hi_rim'),
-      E(-45, -7, 34,  36, PAL.ink, 12,  'owl_cheekL_rim'),
-      E(47,  -9, 30,  34, PAL.ink, -12, 'owl_cheekR_rim'),
-      E(-2,  19, 125.5,89.5,PAL.featherShade, 1,  'owl_lo_sh'),
-      E(2,  -17, 113.5,81.5,PAL.featherShade,-1,  'owl_hi_sh'),
-      E(-44, -7, 30.5, 32.5,PAL.featherShade, 12, 'owl_cheekL_sh'),
-      E(46,  -9, 26.5, 30.5,PAL.featherShade,-12, 'owl_cheekR_sh'),
-      E(3,   17, 117, 83, PAL.featherWhite, 1,  'owl_lo_wh'),
-      E(4,  -18, 109, 77, PAL.featherWhite,-1,  'owl_hi_wh'),
-      E(-41, -8, 27,  29, PAL.featherWhite, 12, 'owl_cheekL_wh'),
-      E(45, -10, 24,  27, PAL.featherWhite,-12, 'owl_cheekR_wh'),
-      E(-6,  54, 80,  11, PAL.featherShade, 1,  'owl_belly_sh'),
-      E(4,   48, 86,  18, PAL.featherWhite, 0,  'owl_belly_wh'),
-
-      E(-34, -46, 10.5,3.4, PAL.featherSpot, 22,  'sp_h1'),
-      E(-16, -52,  9.5,3.2, PAL.featherSpot, 10,  'sp_h2'),
-      E(27,  -50, 10.5,3.4, PAL.featherSpot,-14,  'sp_h3'),
-      E(44,  -37,  9.5,3.3, PAL.featherSpot,-28,  'sp_h4'),
-      E(-50, -26,  9.5,3.3, PAL.featherSpot, 34,  'sp_h5'),
-      E(-52, -13,  8.5,3.0, PAL.featherSpotLt,26, 'sp_h6'),
-      E(52,  -20,  8.5,3.0, PAL.featherSpotLt,-26,'sp_h7'),
-      E(42,   30, 10.5,3.6, PAL.featherSpot,-16,  'sp_b1'),
-      E(48,   41,  9.5,3.4, PAL.featherSpot,-12,  'sp_b2'),
-      E(30,   50,  8.5,3.0, PAL.featherSpotLt,-8, 'sp_b3'),
-      E(-34,  49,  8.5,3.0, PAL.featherSpotLt,12, 'sp_b4'),
-
-      ...fromFit(fitted.capeRRim, 6, 16, 'cape_r_rim'),
-      ...fromFit(fitted.capeRMain, 6, 16, 'cape_r_main'),
-      R(27,  8,  32, 2.5, PAL.gold, 18, 'cape_r_gtop'),
-      R(39,  24, 2.5,21,  PAL.gold, 22, 'cape_r_gedge'),
-      R(23,  34, 23, 2.4, PAL.gold,-38, 'cape_r_gbot'),
-
-      ...fromFit(fitted.jabotRim, 8, 18, 'jabot_rim'),
-      ...fromFit(fitted.jabotBody, 8, 18, 'jabot_body'),
-      E(9,  26, 14.5,4.8, PAL.featherShade, 0, 'jb_sh1'),
-      E(9,  24.5,13.5,4.3,PAL.featherWhite, 0, 'jb_w1'),
-      E(9,  31.5,16.5,5.2,PAL.featherShade, 0, 'jb_sh2'),
-      E(9,  30.0,15.0,4.5,PAL.featherWhite, 0, 'jb_w2'),
-
-      ...fromFit(fitted.lapelL, 8, 16, 'lapel_l'),
-      ...fromFit(fitted.lapelR, 8, 16, 'lapel_r'),
-      R(-10, 22, 28, 2.3, PAL.gold, -22, 'lapel_lg'),
-      R(25,  21, 22, 2.2, PAL.gold,  20, 'lapel_rg'),
-
-      E(10, 18, 19.5, 19.5, PAL.ink,      0, 'br_ink'),
-      E(10, 18, 16.0, 16.0, PAL.goldDark, 0, 'br_rim'),
-      E(10, 18, 13.0, 13.0, PAL.gold,     0, 'br_face'),
-      E(8.2,16.0,5.2, 4.0,  PAL.goldHi, -25, 'br_hi'),
-      R(10, 18, 11.0, 2.2,  PAL.goldDark, 45, 'br_x1'),
-      R(10, 18, 11.0, 2.2,  PAL.goldDark,-45, 'br_x2'),
-      E(10, 18, 3.6,  3.6,  PAL.goldHi,    0, 'br_center'),
-    ],
-  },
-  capeL: {
-    parent: 'body', cx: -4, cy: 18,
-    parts: [
-      ...fromFit(fitted.capeLRim, 0, 0, 'cl_rim'),
-      R(-42, 20, 19, 22, PAL.capeLining, -18, 'cl_in'),
-      ...fromFit(fitted.capeLMain, 0, 0, 'cl_main'),
-      R(-36, 10, 15, 28, PAL.capeMid,  -18, 'cl_hi1'),
-      R(-49, 14,  9, 22, PAL.capeDark, -14, 'cl_sh1'),
-      R(-21, 14,  8, 26, PAL.capeMid,  -20, 'cl_hi2'),
-      R(-22, -4, 46, 2.6, PAL.gold, -12, 'cl_gtop'),
-      R(-5,  16, 2.8,35,  PAL.gold, -16, 'cl_gedge'),
-      R(-32, 30, 46, 2.6, PAL.gold, -5,  'cl_gbot'),
-      R(-56, 14, 2.5,24,  PAL.gold, -8,  'cl_gout'),
-      E(-29, 8,  5.8, 5.8, PAL.goldDark, 0, 'cb_1r'),
-      E(-29, 8,  4.0, 4.0, PAL.goldHi,   0, 'cb_1'),
-      E(-35, 18, 5.8, 5.8, PAL.goldDark, 0, 'cb_2r'),
-      E(-35, 18, 4.0, 4.0, PAL.goldHi,   0, 'cb_2'),
-      E(-19, 12, 5.4, 5.4, PAL.goldDark, 0, 'cb_3r'),
-      E(-19, 12, 3.8, 3.8, PAL.gold,     0, 'cb_3'),
-      E(-24, 22, 5.4, 5.4, PAL.goldDark, 0, 'cb_4r'),
-      E(-24, 22, 3.8, 3.8, PAL.gold,     0, 'cb_4'),
+      E(0, 0, 106, 13, PAL.groundShadow, 0, 'ground_shadow'),
+      E(-1.5, 0, 74, 7.5, '#B39672', 0, 'ground_shadow_core'),
     ],
   },
   wingL: {
-    parent: 'body', cx: -47, cy: 13, rot0: 8,
+    parent: 'body', cx: -42, cy: 14, rot0: 11,
     parts: makeSmoothWing(-1, 'wl'),
   },
-  face: {
-    parent: 'body', cx: 9, cy: -15,
+  body: {
+    parent: 'stage', cx: 0, cy: 16,
     parts: [
-      E(-26, 9,  32, 18, PAL.featherCream, -5, 'fd_l'),
-      E(25,  10, 29, 17, PAL.featherCream,  5, 'fd_r'),
+      E(-24, 60, 6.8, 9.4,  PAL.ink, 16,  'cl_l1'),
+      E(-18, 61, 7.4, 10.4, PAL.ink, 3,   'cl_l2'),
+      E(-12, 60, 6.8, 9.4,  PAL.ink,-13,  'cl_l3'),
+      E(-18, 58, 2.4, 2.4,  PAL.beakHi,0, 'cl_lhi'),
+      E(9,   60, 7.0, 9.6,  PAL.ink, 13,  'cl_r1'),
+      E(16,  61, 7.8, 10.8, PAL.ink, -3,  'cl_r2'),
+      E(23,  59, 7.0, 9.6,  PAL.ink,-16,  'cl_r3'),
+      E(16,  58, 2.6, 2.6,  PAL.beakHi,0, 'cl_rhi'),
+
+      E(1,   20, 148, 88, PAL.ink, -1,   'owl_lo_rim'),
+      E(-1, -16, 118, 84, PAL.ink,  1,   'owl_hi_rim'),
+      E(-38, -7,  22, 30, PAL.ink, 11,   'owl_cheekL_rim'),
+      E(39,  -6,  24, 32, PAL.ink, -11,  'owl_cheekR_rim'),
+      E(1,   20, 143, 83, PAL.featherShade, -1, 'owl_lo_sh'),
+      E(-1, -16, 113, 79, PAL.featherShade,  1, 'owl_hi_sh'),
+      E(-37, -6, 18.8,25.0,PAL.featherShade, 11, 'owl_cheekL_sh'),
+      E(38,  -5, 20.8,27.0,PAL.featherShade,-11, 'owl_cheekR_sh'),
+      E(-1,  18, 136, 77.0, PAL.featherWhite, -1, 'owl_lo_wh'),
+      E(-2.5,-17, 108, 74.0, PAL.featherWhite, 1, 'owl_hi_wh'),
+      E(-36, -7, 16.6,22.0,PAL.featherWhite, 11, 'owl_cheekL_wh'),
+      E(36,  -6, 18.4,24.0,PAL.featherWhite,-11, 'owl_cheekR_wh'),
+      E(4,   54, 82, 8, PAL.featherShade, -1, 'owl_belly_sh'),
+      E(-2,  46,  84,  25,  PAL.featherWhite,  0,  'owl_belly_wh'),
+
+      E(-26, -45, 8.2, 2.7, PAL.featherSpot, 20,  'sp_h1'),
+      E(-10, -50, 8.0, 2.6, PAL.featherSpot,  8,  'sp_h2'),
+      E(20,  -46, 8.2, 2.7, PAL.featherSpot,-16,  'sp_h3'),
+      E(34,  -34, 7.8, 2.6, PAL.featherSpot,-24,  'sp_h4'),
+      E(-39, -22, 7.4, 2.5, PAL.featherSpot, 26,  'sp_h5'),
+      E(39,  -14, 7.4, 2.5, PAL.featherSpotLt,-24,'sp_h6'),
+      E(-35,  34, 8.0, 2.8, PAL.featherSpot, 14,  'sp_b1'),
+      E(-40,  44, 7.4, 2.6, PAL.featherSpot, 10,  'sp_b2'),
+      E(-22,  54, 7.2, 2.5, PAL.featherSpotLt, 6, 'sp_b3'),
+      E(30,   53, 7.2, 2.5, PAL.featherSpotLt,-10,'sp_b4'),
+
+      ...fromFit(fitted.capeLRim,  -3, 11, 'cape_l_rim'),
+      ...fromFit(fitted.capeLMain, -3, 11, 'cape_l_main'),
+      R(-33,  8.5, 16, 1.3, PAL.gold, -12, 'cape_l_gtop'),
+      R(-26.5,16.0,1.3,10,  PAL.gold,  18, 'cape_l_gedge'),
+      R(-34, 20.5, 15, 1.3, PAL.gold,  10, 'cape_l_gbot'),
+
+      ...fromFit(fitted.jabotRim,  -8, 14, 'jabot_rim'),
+      ...fromFit(fitted.jabotBody, -8, 14, 'jabot_body'),
+      E(-8, 19.8, 9.6, 3.2, PAL.featherShade, 0, 'jb_sh1'),
+      E(-8, 18.6, 8.6, 2.8, PAL.featherWhite, 0, 'jb_w1'),
+      E(-8, 23.6,10.8, 3.4, PAL.featherShade, 0, 'jb_sh2'),
+      E(-8, 22.4, 9.8, 3.0, PAL.featherWhite, 0, 'jb_w2'),
+
+      ...fromFit(fitted.lapelL, -8, 11, 'lapel_l'),
+      ...fromFit(fitted.lapelR, -8, 11, 'lapel_r'),
+      R(-21, 15.5, 18, 1.3, PAL.gold, -22, 'lapel_lg'),
+      R(5,   15.5, 18, 1.3, PAL.gold,  20, 'lapel_rg'),
+
+      E(-8, 13.0, 13.5, 13.5, PAL.ink,      0, 'br_ink'),
+      E(-8, 13.0, 11.0, 11.0, PAL.goldDark, 0, 'br_rim'),
+      E(-8, 13.0,  8.6,  8.6, PAL.gold,     0, 'br_face'),
+      E(-9.0,11.7, 3.0,  2.4, PAL.goldHi, -25, 'br_hi'),
+      R(-8, 13.0,  6.6,  1.3, PAL.goldDark, 45, 'br_x1'),
+      R(-8, 13.0,  6.6,  1.3, PAL.goldDark,-45, 'br_x2'),
+      E(-8, 13.0,  2.2,  2.2, PAL.goldHi,    0, 'br_center'),
+    ],
+  },
+  capeR: {
+    parent: 'body', cx: 5, cy: 8,
+    parts: [
+      ...fromFit(fitted.capeRRim,  0, 0, 'cr_rim'),
+      R(31, 6,   7,  8, PAL.capeLining, 16, 'cr_in'),
+      ...fromFit(fitted.capeRMain, 0, 0, 'cr_main'),
+      R(27, 3,   6.0,11,PAL.capeMid,  16, 'cr_hi1'),
+      R(34, 5,   4,  9, PAL.capeDark, 14, 'cr_sh1'),
+      R(25, -4.5,18, 1.1, PAL.gold, 11, 'cr_gtop'),
+      R(16.5,1.5,1.1,10,  PAL.gold, 22, 'cr_gedge'),
+      R(26, 9.2,14, 1.1, PAL.gold, -24, 'cr_gbot'),
+      R(37,  1,  1.1,10,  PAL.gold, 16, 'cr_gout'),
+      E(25.5,3,  2.7, 2.7, PAL.goldDark, 0, 'cb_1r'),
+      E(25.5,3,  1.7, 1.7, PAL.goldHi,   0, 'cb_1'),
+      E(29.5,7.0, 2.7, 2.7, PAL.goldDark, 0, 'cb_2r'),
+      E(29.5,7.0, 1.7, 1.7, PAL.goldHi,   0, 'cb_2'),
+    ],
+  },
+  wingR: {
+    parent: 'body', cx: 43, cy: 14, rot0: -11,
+    parts: makeSmoothWing(1, 'wr'),
+  },
+  face: {
+    parent: 'body', cx: -7, cy: -13,
+    parts: [
+      E(-18, 8.2, 21, 13, PAL.featherCream, -4, 'fd_l'),
+      E(18,  7.8, 24, 14, PAL.featherCream,  4, 'fd_r'),
     ],
     keyframes: {
       eye_calm: [
-        E(-25, 0,    31.5, 26.5, PAL.ink,          -2, 'ec_l_rim'),
-        E(-25, 0,    27.8, 22.8, PAL.eyeShadow,    -2, 'ec_l_sh'),
-        E(-25, 1.5,  26.8, 20.0, PAL.eyeDarkGreen, -2, 'ec_l_dg'),
-        E(-25, 3.0,  24.5, 16.5, PAL.eyeGreen,     -2, 'ec_l_g'),
-        E(-25, 6.5,  19.0,  9.2, PAL.eyeBright,    -2, 'ec_l_br'),
-        E(-25, 8.6,  13.0,  4.8, PAL.eyeGlow,      -2, 'ec_l_gl'),
-        E(-23.8, 1.0,11.2, 13.5, PAL.eyePupil,      0, 'ec_l_p'),
-        E(-28.8,-0.5, 5.2,  5.2, PAL.featherWhite,  0, 'ec_l_hi1'),
-        E(-19.8, 5.8, 2.7,  2.7, PAL.featherWhite,  0, 'ec_l_hi2'),
-        R(-25, -10.5,35, 10.0, PAL.featherWhite, -6, 'ec_l_cut'),
-        R(-25, -5.8, 32,  3.2, PAL.ink,          -6, 'ec_l_lid'),
-        T(-42, -7.8,  5.5,7.5, PAL.ink,         -58, 'ec_l_lash'),
-        R(-24, -12.0,22,  1.5, PAL.featherSpotLt,-6, 'ec_l_fold'),
+        E(-16.0, 0.5, 21.0, 21.0, PAL.ink, -3, 'ec_l_rim'),
+        E(-16.0, 0.5, 18.0, 18.0, PAL.eyeShadow, -3, 'ec_l_sh'),
+        E(-16.0, 1.6, 17.2, 16.0, PAL.eyeDarkGreen, -3, 'ec_l_dg'),
+        E(-16.0, 3.0, 15.8, 13.0, PAL.eyeGreen, -3, 'ec_l_g'),
+        E(-17.8, 5.8, 13.0,  7.8, PAL.eyeBright,    -3, 'ec_l_br'),
+        E(-17.8, 7.6,  8.8,  4.0, PAL.eyeGlow,      -3, 'ec_l_gl'),
+        E(-18.8, 2.0,  7.8,  9.6, PAL.eyePupil,      0, 'ec_l_p'),
+        E(-20.8,-0.2,  3.8,  3.8, PAL.featherWhite,  0, 'ec_l_hi1'),
+        E(-16.0, 5.2,  2.1,  2.1, PAL.featherWhite,  0, 'ec_l_hi2'),
+        R(-17.8, -8.2,25.0,  9.6, PAL.featherWhite, -5, 'ec_l_cut'),
+        R(-17.8, -3.5,23.2,  2.3, PAL.ink,          -5, 'ec_l_lid'),
+        T(-29.2, -4.8, 4.0,  5.6, PAL.ink,         -58, 'ec_l_lash'),
+        R(-17.5, -9.8,14.8,  1.2, PAL.featherSpotLt,-5, 'ec_l_fold'),
 
-        E(24,  1.5,  28.5, 25.5, PAL.ink,           3, 'ec_r_rim'),
-        E(24,  1.5,  24.8, 21.8, PAL.eyeShadow,     3, 'ec_r_sh'),
-        E(24,  3.0,  23.8, 19.0, PAL.eyeDarkGreen,  3, 'ec_r_dg'),
-        E(24,  4.4,  21.8, 15.8, PAL.eyeGreen,      3, 'ec_r_g'),
-        E(24,  7.6,  16.8,  8.6, PAL.eyeBright,     3, 'ec_r_br'),
-        E(24,  9.6,  11.5,  4.5, PAL.eyeGlow,       3, 'ec_r_gl'),
-        E(25.2, 2.5, 10.2, 13.0, PAL.eyePupil,      0, 'ec_r_p'),
-        E(20.5, 1.0,  4.8,  4.8, PAL.featherWhite,  0, 'ec_r_hi1'),
-        E(28.5, 7.0,  2.5,  2.5, PAL.featherWhite,  0, 'ec_r_hi2'),
-        R(24,  -8.8, 31, 10.0, PAL.featherWhite,  7, 'ec_r_cut'),
-        R(24,  -4.2, 29,  3.2, PAL.ink,           7, 'ec_r_lid'),
-        T(39.5,-6.2,  5.0,7.0, PAL.ink,          58, 'ec_r_lash'),
-        R(23,  -10.2,19,  1.5, PAL.featherSpotLt, 7, 'ec_r_fold'),
+        E(20.0, 0.0, 27.0, 23.5, PAL.ink, 2, 'ec_r_rim'),
+        E(20.0, 0.0, 23.8, 20.5, PAL.eyeShadow, 2, 'ec_r_sh'),
+        E(20.0, 1.1, 22.8, 18.2, PAL.eyeDarkGreen, 2, 'ec_r_dg'),
+        E(20.0, 2.4, 21.0, 15.4, PAL.eyeGreen, 2, 'ec_r_g'),
+        E(20.0, 5.4, 16.4, 8.8, PAL.eyeBright, 2, 'ec_r_br'),
+        E(20.0, 7.4, 11.0, 4.6, PAL.eyeGlow, 2, 'ec_r_gl'),
+        E(18.5, 1.4, 8.8, 10.6, PAL.eyePupil, 0, 'ec_r_p'),
+        E(14.5, -0.8,  4.2,  4.2, PAL.featherWhite,  0, 'ec_r_hi1'),
+        E(20.2,  5.0,  2.3,  2.3, PAL.featherWhite,  0, 'ec_r_hi2'),
+        R(18.2,  -9.2,29.0,  9.2, PAL.featherWhite,  5, 'ec_r_cut'),
+        R(18.2,  -4.8,27.0,  2.4, PAL.ink,           5, 'ec_r_lid'),
+        T(31.8,  -6.2, 4.4,  6.2, PAL.ink,          58, 'ec_r_lash'),
+        R(17.8, -10.8,17.5,  1.3, PAL.featherSpotLt, 5, 'ec_r_fold'),
+      ],
+      eye_deadpan: [
+        E(-17.8, 0.5, 22.0, 21.8, PAL.ink,          -2, 'ed_l_rim'),
+        E(-17.8, 0.5, 19.0, 18.8, PAL.eyeShadow,    -2, 'ed_l_sh'),
+        E(-17.8, 2.0, 18.0, 15.6, PAL.eyeDarkGreen, -2, 'ed_l_dg'),
+        E(-17.8, 3.6, 16.4, 12.2, PAL.eyeGreen,     -2, 'ed_l_g'),
+        E(-17.8, 6.5, 12.6,  6.8, PAL.eyeBright,    -2, 'ed_l_br'),
+        E(-14.8, 3.2,  7.5,  8.8, PAL.eyePupil,      0, 'ed_l_p'),
+        E(-16.8, 2.2,  3.3,  3.3, PAL.featherWhite,  0, 'ed_l_hi1'),
+        R(-17.8, -6.8,25.0, 12.2, PAL.featherWhite, -3, 'ed_l_cut'),
+        R(-17.8, -1.0,23.2,  2.4, PAL.ink,          -3, 'ed_l_lid'),
+        T(-29.4, -2.2, 4.0,  5.4, PAL.ink,         -58, 'ed_l_lash'),
+
+        E(18.2,  0.0, 26.0, 22.8, PAL.ink,           2, 'ed_r_rim'),
+        E(18.2,  0.0, 22.8, 19.8, PAL.eyeShadow,     2, 'ed_r_sh'),
+        E(18.2,  1.6, 21.6, 16.2, PAL.eyeDarkGreen,  2, 'ed_r_dg'),
+        E(18.2,  3.2, 19.8, 12.8, PAL.eyeGreen,      2, 'ed_r_g'),
+        E(18.2,  6.3, 15.2,  7.2, PAL.eyeBright,     2, 'ed_r_br'),
+        E(21.8,  2.8,  8.2,  9.4, PAL.eyePupil,      0, 'ed_r_p'),
+        E(19.4,  2.0,  3.6,  3.6, PAL.featherWhite,  0, 'ed_r_hi1'),
+        R(18.2,  -7.4,29.2, 12.6, PAL.featherWhite,  3, 'ed_r_cut'),
+        R(18.2,  -1.4,27.2,  2.5, PAL.ink,           3, 'ed_r_lid'),
+        T(32.0,  -2.6, 4.4,  6.0, PAL.ink,          58, 'ed_r_lash'),
       ],
       eye_smile: [
-        E(-25, 3.2, 29, 17, PAL.ink,          -4, 'es_l_o'),
-        E(-25, 6.6, 27.5,15.5,PAL.featherWhite,-4,'es_l_i'),
-        T(-39, 1.8, 5.0,6.8,PAL.ink,         -56, 'es_l_tip'),
-        E(24,  4.5, 26, 16, PAL.ink,           4, 'es_r_o'),
-        E(24,  7.8, 24.5,14.5,PAL.featherWhite,4, 'es_r_i'),
-        T(37,  3.0, 4.8,6.5,PAL.ink,          56, 'es_r_tip'),
+        E(-17.8, 2.8, 20.8, 13.4, PAL.ink,          -4, 'es_l_o'),
+        E(-17.8, 5.6, 19.5, 12.0, PAL.featherWhite, -4, 'es_l_i'),
+        T(-28.0, 1.5,  4.0,  5.4, PAL.ink,         -56, 'es_l_tip'),
+        E(18.2,  2.5, 24.4, 14.8, PAL.ink,           4, 'es_r_o'),
+        E(18.2,  5.5, 23.0, 13.4, PAL.featherWhite,  4, 'es_r_i'),
+        T(30.4,  1.2,  4.4,  5.8, PAL.ink,          56, 'es_r_tip'),
       ],
       eye_wide: [
-        E(-25, 0,   32.5, 28.5, PAL.ink,          -2, 'ew_l_rim'),
-        E(-25, 0,   28.8, 24.8, PAL.eyeDarkGreen, -2, 'ew_l_dg'),
-        E(-25, 1.5, 26.2, 20.5, PAL.eyeGreen,     -2, 'ew_l_g'),
-        E(-25, 6.8, 20.5, 11.0, PAL.eyeBright,    -2, 'ew_l_br'),
-        E(-25, 9.2, 14.0,  5.5, PAL.eyeGlow,      -2, 'ew_l_gl'),
-        E(-24, 0,   11.5, 15.5, PAL.eyePupil,      0, 'ew_l_p'),
-        E(-29.5,-4.5,5.8,  5.8, PAL.featherWhite,  0, 'ew_l_hi1'),
-        E(-20.0, 6.5,3.0,  3.0, PAL.featherWhite,  0, 'ew_l_hi2'),
-        T(-42,-4.0, 5.5,  7.5,  PAL.ink,         -56, 'ew_l_lash'),
+        E(-17.8, 0.5, 23.0, 23.2, PAL.ink,          -2, 'ew_l_rim'),
+        E(-17.8, 0.5, 20.0, 20.2, PAL.eyeDarkGreen, -2, 'ew_l_dg'),
+        E(-17.8, 1.6, 18.2, 16.8, PAL.eyeGreen,     -2, 'ew_l_g'),
+        E(-17.8, 5.8, 14.2,  9.0, PAL.eyeBright,    -2, 'ew_l_br'),
+        E(-17.8, 7.8,  9.6,  4.4, PAL.eyeGlow,      -2, 'ew_l_gl'),
+        E(-18.6, 0.5,  8.4, 12.0, PAL.eyePupil,      0, 'ew_l_p'),
+        E(-21.4,-3.0,  4.4,  4.4, PAL.featherWhite,  0, 'ew_l_hi1'),
+        E(-15.2, 5.2,  2.3,  2.3, PAL.featherWhite,  0, 'ew_l_hi2'),
+        T(-29.5,-2.8,  4.2,  5.8, PAL.ink,         -56, 'ew_l_lash'),
 
-        E(24,  1.5, 29.5, 27.5, PAL.ink,           2, 'ew_r_rim'),
-        E(24,  1.5, 25.8, 23.8, PAL.eyeDarkGreen,  2, 'ew_r_dg'),
-        E(24,  3.0, 23.5, 19.5, PAL.eyeGreen,      2, 'ew_r_g'),
-        E(24,  7.8, 18.2, 10.5, PAL.eyeBright,     2, 'ew_r_br'),
-        E(24, 10.0, 12.5,  5.2, PAL.eyeGlow,       2, 'ew_r_gl'),
-        E(25,  1.5, 10.5, 15.0, PAL.eyePupil,      0, 'ew_r_p'),
-        E(20.0,-3.0, 5.4,  5.4, PAL.featherWhite,  0, 'ew_r_hi1'),
-        E(28.5, 7.5, 2.8,  2.8, PAL.featherWhite,  0, 'ew_r_hi2'),
-        T(39.0,-2.5, 5.0,  7.0, PAL.ink,          56, 'ew_r_lash'),
+        E(18.2,  0.0, 27.0, 24.6, PAL.ink,           2, 'ew_r_rim'),
+        E(18.2,  0.0, 23.8, 21.4, PAL.eyeDarkGreen,  2, 'ew_r_dg'),
+        E(18.2,  1.3, 21.6, 17.8, PAL.eyeGreen,      2, 'ew_r_g'),
+        E(18.2,  5.6, 16.8,  9.6, PAL.eyeBright,     2, 'ew_r_br'),
+        E(18.2,  7.8, 11.4,  4.8, PAL.eyeGlow,       2, 'ew_r_gl'),
+        E(17.1,  0.0,  9.2, 13.0, PAL.eyePupil,      0, 'ew_r_p'),
+        E(14.0, -3.5,  4.8,  4.8, PAL.featherWhite,  0, 'ew_r_hi1'),
+        E(21.0,  5.4,  2.5,  2.5, PAL.featherWhite,  0, 'ew_r_hi2'),
+        T(32.0, -3.2,  4.6,  6.2, PAL.ink,          56, 'ew_r_lash'),
       ],
       eye_think: [
-        E(-25, 0.8, 28, 13.5, PAL.ink,          -5, 'et_l_o'),
-        E(-25,-2.2, 27, 12.8, PAL.featherWhite, -5, 'et_l_i'),
-        T(-39, 1.8, 4.8,6.5,  PAL.ink,         -60, 'et_l_tip'),
-        E(24,  2.2, 25, 13.0, PAL.ink,           5, 'et_r_o'),
-        E(24, -0.7, 24, 12.3, PAL.featherWhite,  5, 'et_r_i'),
-        T(37,  3.2, 4.5,6.2,  PAL.ink,          60, 'et_r_tip'),
+        E(-17.8, 0.8, 20.5, 11.0, PAL.ink,          -5, 'et_l_o'),
+        E(-17.8,-1.6, 19.6, 10.4, PAL.featherWhite, -5, 'et_l_i'),
+        T(-28.0, 1.5,  3.8,  5.2, PAL.ink,         -60, 'et_l_tip'),
+        E(18.2,  0.4, 23.6, 11.8, PAL.ink,           5, 'et_r_o'),
+        E(18.2, -2.0, 22.6, 11.0, PAL.featherWhite,  5, 'et_r_i'),
+        T(30.2,  1.2,  4.2,  5.6, PAL.ink,          60, 'et_r_tip'),
       ],
       beak_closed: [
-        ...fromFit(fitted.beakClosed, 0, 8.2, 'bk_c'),
-        E(0,  5.8, 11.8, 5.8, PAL.beakDark, 0, 'bk_ctop'),
-        E(-0.8,4.6, 5.8, 2.4, PAL.beakHi, -14, 'bk_chi'),
+        ...fromFit(fitted.beakClosed, -1.2, 6.8, 'bk_c'),
+        E(-1.2, 5.0, 5.8, 3.0, PAL.beakDark, 0, 'bk_ctop'),
+        E(-1.6, 4.2, 2.8, 1.3, PAL.beakHi, -14, 'bk_chi'),
       ],
       beak_open: [
-        E(0,  11.0, 13.5, 12.5, PAL.ink,       0, 'bk_orim'),
-        E(0,  11.0, 10.8, 10.0, PAL.mouthDeep, 0, 'bk_odeep'),
-        E(0,  12.6,  9.0,  7.4, PAL.mouthPink, 0, 'bk_opink'),
-        E(0,   5.2, 13.8,  6.5, PAL.beakDark,  0, 'bk_oup_r'),
-        T(0,   4.0, 14.0,  6.2, PAL.beakDark,  0, 'bk_oup'),
-        E(-0.8,4.0,  5.6,  2.3, PAL.beakHi,  -12, 'bk_ohi'),
-        T(0,  17.5, 10.5,  5.2, PAL.beakDark,180, 'bk_odn'),
+        E(-1.2,  8.2,  7.8,  7.2, PAL.ink, 0, 'bk_orim'),
+        E(-1.2,  8.2,  6.0,  5.4, PAL.mouthDeep, 0, 'bk_odeep'),
+        E(-1.2,  9.2,  5.0,  3.8, PAL.mouthPink, 0, 'bk_opink'),
+        E(-1.2,  4.5,  7.8,  3.6, PAL.beakDark, 0, 'bk_oup_r'),
+        T(-1.2,  3.7,  8.0,  3.6, PAL.beakDark, 0, 'bk_oup'),
+        E(-1.8,  3.8,  3.4,  1.5, PAL.beakHi,  -12, 'bk_ohi'),
+        T(-1.2, 11.8,  5.8,  3.0, PAL.beakDark,180, 'bk_odn'),
       ],
     },
   },
   hat: {
-    parent: 'body', cx: 12, cy: -50, rot0: -17,
+    parent: 'body', cx: 7.5, cy: -44, rot0: -9,
     parts: [
       ...fromFit(fitted.featherBaseRim, 0, 0, 'fb_rim'),
-      E(-48, -44, 27, 52, PAL.ink,          48, 'f_arc1_rim'),
-      E(-64, -56, 20, 34, PAL.ink,          66, 'f_arc2_rim'),
-      E(-39, -19, 18, 30, PAL.ink,          76, 'f_sub_rim'),
+      E(-36, -25, 25, 13.5, PAL.ink, 20, 'f_arc1_rim'),
+      E(-47, -20, 16.0, 10.5, PAL.ink, -12, 'f_arc2_rim'),
+      E(-27, -15, 18, 10.5, PAL.ink, 10, 'f_sub_rim'),
       ...fromFit(fitted.featherBase,    0, 0, 'fb_wh'),
-      E(-48, -44, 23, 48, PAL.featherShade, 48, 'f_arc1_sh'),
-      E(-46, -45, 21, 45, PAL.featherWhite, 48, 'f_arc1_wh'),
-      E(-63, -56, 16, 30, PAL.featherWhite, 66, 'f_arc2_wh'),
-      E(-39, -19, 14.5,26,PAL.featherShade, 76, 'f_sub_sh'),
-      E(-38, -20, 13, 23, PAL.featherWhite, 76, 'f_sub_wh'),
-      R(-42, -37, 45, 1.9,PAL.featherShade, 45, 'f_quill'),
+      E(-36, -25, 21.5,10.8, PAL.featherShade, 20, 'f_arc1_sh'),
+      E(-35, -26, 20.0,9.2, PAL.featherWhite, 20, 'f_arc1_wh'),
+      E(-46, -20, 12.0,7.4, PAL.featherWhite,-12, 'f_arc2_wh'),
+      E(-27, -15, 14.5,7.6, PAL.featherShade, 10, 'f_sub_sh'),
+      E(-26.5,-15.2,13.0,6.4, PAL.featherWhite, 10, 'f_sub_wh'),
+      R(-31,-22, 26, 1.2, PAL.featherShade, 18, 'f_quill'),
 
       ...fromFit(fitted.hatCrownRim, 0, 0, 'hc_rim'),
       ...fromFit(fitted.hatCrown,    0, 0, 'hc_body'),
-      E(0, -63.5, 72, 12.0, PAL.hatMid, 0, 'hc_top'),
-      E(0, -63.5, 61,  7.2, PAL.hatDark,0, 'hc_topin'),
-      R(-15, -35, 9.5,46,   PAL.hatHi,  8, 'hc_hi1'),
-      R(-5,  -35, 3.8,44,   PAL.hatMid, 5, 'hc_hi2'),
+      E(0, -44.0, 58, 7.8, PAL.hatMid, 0, 'hc_top'),
+      E(0, -44.0, 46, 4.6, PAL.hatDark, 0, 'hc_topin'),
+      R(-9.5,-23, 4.4, 23, PAL.hatHi, 7, 'hc_hi1'),
+      R(-3.5,-23, 2.0, 22, PAL.hatMid, 4, 'hc_hi2'),
 
-      R(0, -12.5, 55, 14.0, PAL.hatBand,    0, 'hb_main'),
-      R(-10,-12.5,21,  6.2, PAL.hatBandHi,  0, 'hb_hi'),
-      R(16,-12.5, 14, 12.5, PAL.hatBandDark,0, 'hb_sh'),
-      R(0, -19.5, 56,  2.4, PAL.gold,       0, 'hb_gt'),
-      R(0, -5.5,  56,  2.2, PAL.gold,       0, 'hb_gb'),
+      R(0, -10.5, 46, 10.6, PAL.hatBand, 0, 'hb_main'),
+      R(-8,-10.5, 16, 4.2, PAL.hatBandHi, 0, 'hb_hi'),
+      R(13,-10.5, 9, 8.8, PAL.hatBandDark, 0, 'hb_sh'),
+      R(0, -15.8, 46, 1.2, PAL.gold, 0, 'hb_gt'),
+      R(0,  -5.2, 46, 1.1, PAL.gold, 0, 'hb_gb'),
 
-      E(0,  2.5, 104, 22,   PAL.ink,     0, 'hbr_rim'),
-      E(0,  1.0,  99, 18.5, PAL.hatDark, 0, 'hbr_main'),
-      E(0, -1.0,  84,  9.5, PAL.hatHi,   0, 'hbr_hi'),
-      E(0,  1.2,  74,  7.8, PAL.hatDark, 0, 'hbr_in'),
+      E(0,  1.5, 78, 10.8, PAL.ink, 0, 'hbr_rim'),
+      E(0,  0.5, 74, 8.6, PAL.hatDark, 0, 'hbr_main'),
+      E(0, -0.7, 62, 4.0, PAL.hatHi, 0, 'hbr_hi'),
+      E(0,  0.8, 54, 3.4, PAL.hatDark, 0, 'hbr_in'),
 
-      E(-23, -14.5, 21, 21,   PAL.ink,      0, 'hbg_ink'),
-      R(-23, -14.5, 18.5,5.2, PAL.gold,     0, 'hbg_p1'),
-      R(-23, -14.5, 18.5,5.2, PAL.gold,    90, 'hbg_p2'),
-      R(-23, -14.5, 18.5,5.2, PAL.gold,    45, 'hbg_p3'),
-      R(-23, -14.5, 18.5,5.2, PAL.gold,   -45, 'hbg_p4'),
-      E(-23, -14.5, 13.5,13.5,PAL.goldDark, 0, 'hbg_ring'),
-      E(-23, -14.5,  9.0, 9.0,PAL.goldHi,   0, 'hbg_core'),
+      E(-16, -11.2, 15, 15, PAL.ink, 0, 'hbg_ink'),
+      R(-16, -11.2, 12.5, 2.8, PAL.gold, 0, 'hbg_p1'),
+      R(-16, -11.2, 12.5, 2.8, PAL.gold, 90, 'hbg_p2'),
+      R(-16, -11.2, 12.5, 2.8, PAL.gold, 45, 'hbg_p3'),
+      R(-16, -11.2, 12.5, 2.8, PAL.gold, -45, 'hbg_p4'),
+      E(-16, -11.2, 9.8, 9.8, PAL.goldDark, 0, 'hbg_ring'),
+      E(-16, -11.2, 5.8, 5.8, PAL.goldHi, 0, 'hbg_core'),
     ],
   },
   fxSweat: {
-    parent: 'face', cx: 43, cy: -16,
+    parent: 'face', cx: 36, cy: -13,
     parts: [
       ...fromFit(fitted.sweatCone, 0, 0, 'sw_cone'),
-      E(0, 3, 14, 14, PAL.sweatBlue, 0, 'sw_drop'),
-      E(-2.4, 1, 4.2, 5.2, PAL.sweatHi, 15, 'sw_hi'),
+      E(0, 2.2, 12, 12, PAL.sweatBlue, 0, 'sw_drop'),
+      E(-2.0, 0.7, 3.5, 4.4, PAL.sweatHi, 15, 'sw_hi'),
     ],
   },
   fxSparkL: {
-    parent: 'stage', cx: -78, cy: -52,
+    parent: 'stage', cx: -64, cy: -42,
     parts: [
-      T(0, -7, 4.8, 11, PAL.sparkGold, 0, 'sp_lt'),
-      T(0, 7,  4.8, 11, PAL.sparkGold, 180, 'sp_lb'),
-      T(-7, 0, 4.8, 11, PAL.sparkGold, 90, 'sp_ll'),
-      T(7,  0, 4.8, 11, PAL.sparkGold, -90, 'sp_lr'),
-      E(0,  0, 5.5, 5.5, PAL.featherWhite, 0, 'sp_lc'),
+      T(0, -7.2, 6.8, 13.5, PAL.sparkRim,  0, 'sp_ltr'),
+      T(0,  7.2, 6.8, 13.5, PAL.sparkRim,180, 'sp_lbr'),
+      T(-7.2, 0, 6.8, 13.5, PAL.sparkRim, 90, 'sp_llr'),
+      T( 7.2, 0, 6.8, 13.5, PAL.sparkRim,-90, 'sp_lrr'),
+      T(0, -6.8, 4.8, 10.8, PAL.sparkGold, 0, 'sp_lt'),
+      T(0,  6.8, 4.8, 10.8, PAL.sparkGold,180,'sp_lb'),
+      T(-6.8, 0, 4.8, 10.8, PAL.sparkGold, 90,'sp_ll'),
+      T( 6.8, 0, 4.8, 10.8, PAL.sparkGold,-90,'sp_lr'),
+      E(0,  0,   5.2,  5.2, PAL.featherWhite, 0, 'sp_lc'),
     ],
   },
   fxSparkR: {
-    parent: 'stage', cx: 78, cy: -54,
+    parent: 'stage', cx: 64, cy: -44,
     parts: [
-      T(0, -6, 4.2, 9.5, PAL.sparkGold, 0, 'sp_rt'),
-      T(0, 6,  4.2, 9.5, PAL.sparkGold, 180, 'sp_rb'),
-      T(-6, 0, 4.2, 9.5, PAL.sparkGold, 90, 'sp_rl'),
-      T(6,  0, 4.2, 9.5, PAL.sparkGold, -90, 'sp_rr'),
-      E(0,  0, 4.8, 4.8, PAL.featherWhite, 0, 'sp_rc'),
+      T(0, -6.2, 6.0, 11.8, PAL.sparkRim,  0, 'sp_rtr'),
+      T(0,  6.2, 6.0, 11.8, PAL.sparkRim,180, 'sp_rbr'),
+      T(-6.2, 0, 6.0, 11.8, PAL.sparkRim, 90, 'sp_rlr'),
+      T( 6.2, 0, 6.0, 11.8, PAL.sparkRim,-90, 'sp_rrr'),
+      T(0, -5.8, 4.2,  9.2, PAL.sparkGold, 0, 'sp_rt'),
+      T(0,  5.8, 4.2,  9.2, PAL.sparkGold,180,'sp_rb'),
+      T(-5.8, 0, 4.2,  9.2, PAL.sparkGold, 90,'sp_rl'),
+      T( 5.8, 0, 4.2,  9.2, PAL.sparkGold,-90,'sp_rr'),
+      E(0,  0,   4.6,  4.6, PAL.featherWhite, 0, 'sp_rc'),
     ],
   },
 };
 
 const OFFICIAL_JIMI_ICON = [
-  E(-18, 56, 13, 7.5,PAL.ink, 8,  'i_cl'),
-  E(22,  56, 12, 7.5,PAL.ink, -8, 'i_cr'),
-  E(-2,  19, 114,84, PAL.ink, 1,  'i_blr'),
-  E(3,  -15, 106,78, PAL.ink, -1, 'i_bur'),
-  E(-2,  19, 109,79, PAL.featherShade, 1, 'i_bls'),
-  E(3,  -15, 101,73, PAL.featherShade,-1, 'i_bus'),
-  E(3,   17, 101,73, PAL.featherWhite, 1, 'i_blw'),
-  E(5,  -16,  96,68, PAL.featherWhite,-1, 'i_buw'),
-  E(-27, -40, 9.5,3.2,PAL.featherSpot, 18, 'i_sp1'),
-  E(27,  -42, 9.5,3.2,PAL.featherSpot,-14, 'i_sp2'),
-  E(39,   28, 9.5,3.4,PAL.featherSpot,-16, 'i_sp3'),
-  E(46,  23, 21, 50, PAL.ink, -8, 'i_wrr'),
-  E(45,  22, 16, 44, PAL.featherWhite, -8, 'i_wrw'),
-  E(-46, 23, 24, 54, PAL.ink, 10, 'i_wlr'),
-  E(-44, 22, 19, 48, PAL.featherWhite, 10, 'i_wlw'),
-  E(-46, 28, 8.5,3.2,PAL.featherSpot, 10, 'i_wlsp'),
-  R(25,  21, 23, 18, PAL.capeNavy, 16, 'i_cr'),
-  R(26,  14, 23, 2.4,PAL.gold, 16, 'i_crg'),
-  R(-27, 25, 42, 34, PAL.ink, -13, 'i_clr'),
-  R(-27, 25, 37, 29, PAL.capeNavy, -13, 'i_clm'),
-  R(-32, 23, 12, 21, PAL.capeMid, -13, 'i_clhi'),
-  R(-8,  24, 2.8,28, PAL.gold, -13, 'i_clg1'),
-  R(-28, 38, 35, 2.6,PAL.gold, -10, 'i_clg2'),
-  E(-26, 21, 4.8,4.8,PAL.goldHi, 0, 'i_cb1'),
-  E(-30, 29, 4.8,4.8,PAL.goldHi, 0, 'i_cb2'),
-  R(9,   29, 14.5,15.5,PAL.ink, 0, 'i_jbr'),
-  R(9,   29, 11.5,12.5,PAL.featherWhite, 0, 'i_jbw'),
-  E(9,   30, 11, 3.4,PAL.featherShade, 0, 'i_jbs'),
-  E(9,   19, 16.5,16.5,PAL.ink, 0, 'i_brr'),
-  E(9,   19, 13, 13, PAL.gold, 0, 'i_brm'),
-  R(9,   19, 9.2,2.1,PAL.goldDark, 45, 'i_brx1'),
-  R(9,   19, 9.2,2.1,PAL.goldDark, -45,'i_brx2'),
-  E(-16, -13, 27, 23, PAL.ink, -3, 'i_elr'),
-  E(-16, -12, 23, 18.5,PAL.eyeGreen, -3, 'i_elg'),
-  E(-16, -7.5,15, 8.0,PAL.eyeBright, -3, 'i_elb'),
-  E(-14.8,-11.5,9.5,12.5,PAL.eyePupil, 0, 'i_elp'),
-  E(-19, -13, 4.4,4.4,PAL.featherWhite, 0, 'i_elh'),
-  R(-16, -22, 30, 8.5,PAL.featherWhite, -6, 'i_elc'),
-  R(-16, -18.2,28,3.0,PAL.ink, -6, 'i_ell'),
-  E(29,  -11.5,24, 22, PAL.ink, 3, 'i_err'),
-  E(29,  -10.5,20.5,17.5,PAL.eyeGreen, 3, 'i_erg'),
-  E(29,  -6.2,13.5,7.5,PAL.eyeBright, 3, 'i_erb'),
-  E(30,  -10.2,8.8,11.8,PAL.eyePupil, 0, 'i_erp'),
-  E(26,  -11.5,4.0,4.0,PAL.featherWhite, 0, 'i_erh'),
-  R(29,  -20.5,26, 8.5,PAL.featherWhite, 7, 'i_erc'),
-  R(29,  -16.8,25, 3.0,PAL.ink, 7, 'i_erl'),
-  E(8,   -4.5,11, 5.8,PAL.beakDark, 0, 'i_bkt'),
-  T(8,   -0.2,11.5,8.8,PAL.beakDark, 180, 'i_bk'),
-  E(-26, -70, 20, 44, PAL.ink, 46, 'i_hfr'),
-  E(-26, -70, 15.5,38,PAL.featherWhite, 46, 'i_hfw'),
-  E(-41, -82, 12.5,21,PAL.featherWhite, 60, 'i_hft'),
-  R(15,  -74, 48, 45, PAL.hatDark, -16, 'i_hc'),
-  R(5,   -75, 7.5,33, PAL.hatHi,   -12, 'i_hchi'),
-  R(11,  -57, 46, 10.5,PAL.hatBand,-16, 'i_hb'),
-  R(11,  -62.2,46,2.1,PAL.gold,    -16, 'i_hbg'),
-  E(8,   -48, 84, 17, PAL.hatDark, -16, 'i_hbr'),
-  E(-10, -60, 15.5,15.5,PAL.gold,  -16, 'i_hbg1'),
-  E(-10, -60, 8.2,8.2,PAL.goldHi,  -16, 'i_hbg2'),
+  E(-17, 60, 11, 7.0, PAL.ink, 8,  'i_cl'),
+  E(15,  60, 12, 7.2, PAL.ink, -8, 'i_cr'),
+  E(-44, 29, 16, 36, PAL.ink, 11,  'i_wlr'),
+  E(-43, 28, 12, 31, PAL.featherWhite, 11, 'i_wlw'),
+  E(45,  29, 17, 38, PAL.ink, -11, 'i_wrr'),
+  E(44,  28, 13, 32, PAL.featherWhite,-11, 'i_wrw'),
+  E(43,  32,  7, 2.5, PAL.featherSpot,-11, 'i_wrsp'),
+  E(1,   21, 121, 84, PAL.ink, -1, 'i_blr'),
+  E(-1, -16,  94, 74, PAL.ink,  1, 'i_bur'),
+  E(1,   21, 116, 79, PAL.featherShade, -1, 'i_bls'),
+  E(-1, -16,  89, 69, PAL.featherShade,  1, 'i_bus'),
+  E(-1,  19, 110, 74, PAL.featherWhite, -1, 'i_blw'),
+  E(-2.5,-17, 85, 65, PAL.featherWhite,  1, 'i_buw'),
+  E(-22, -41, 7.8, 2.6, PAL.featherSpot,  18, 'i_sp1'),
+  E(20,  -42, 7.8, 2.6, PAL.featherSpot, -14, 'i_sp2'),
+  E(-31,  33, 7.8, 2.6, PAL.featherSpot,  14, 'i_sp3'),
+  R(-32, 14, 15, 11, PAL.capeNavy, -12, 'i_cl'),
+  R(-32,  8.5,15, 1.4,PAL.gold,    -12, 'i_clg'),
+  R(30,  15, 20, 16, PAL.ink,       14, 'i_crr'),
+  R(30,  15, 16.5,12.5,PAL.capeNavy,14, 'i_crm'),
+  R(23,  14, 1.4,12, PAL.gold,      14, 'i_crg1'),
+  R(30,  21, 15, 1.4,PAL.gold,     -14, 'i_crg2'),
+  E(30,  13, 2.7,2.7,PAL.goldHi,     0, 'i_cb1'),
+  E(32.5,17.5,2.7,2.7,PAL.goldHi,    0, 'i_cb2'),
+  R(-8,  23, 10.8,12.0, PAL.ink, 0, 'i_jbr'),
+  R(-8,  23,  8.4, 9.5, PAL.featherWhite, 0, 'i_jbw'),
+  R(-18, 13, 15.5, 6.0, PAL.hatDark, -20, 'i_lpl'),
+  R(4,   13, 16.5, 6.0, PAL.hatDark,  18, 'i_lpr'),
+  E(-8,  13, 13.8,13.8, PAL.ink, 0, 'i_brr'),
+  E(-8,  13, 10.4,10.4, PAL.gold,0, 'i_brm'),
+  R(-8,  13,  7.0, 1.5, PAL.goldDark,  45, 'i_brx1'),
+  R(-8,  13,  7.0, 1.5, PAL.goldDark, -45, 'i_brx2'),
+  E(-25, -12.0,20.2,19.8, PAL.ink, -3, 'i_elr'),
+  E(-25, -11.0,17.2,16.4, PAL.eyeGreen, -3, 'i_elg'),
+  E(-25,  -7.4,12.0, 7.2, PAL.eyeBright,-3, 'i_elb'),
+  E(-25.8,-9.8, 7.0, 8.8, PAL.eyePupil,  0, 'i_elp'),
+  E(-27.5,-11.4,3.2, 3.2, PAL.featherWhite, 0, 'i_elh'),
+  R(-25, -19.8,22.5, 8.8, PAL.featherWhite,-5, 'i_elc'),
+  R(-25, -15.2,21.0, 2.2, PAL.ink, -5, 'i_ell'),
+  E(9.5, -12.5,23.8,20.8, PAL.ink, 2, 'i_err'),
+  E(9.5, -11.5,20.6,17.4, PAL.eyeGreen, 2, 'i_erg'),
+  E(9.5,  -7.6,14.2, 8.0, PAL.eyeBright,2, 'i_erb'),
+  E(8.2, -10.5, 8.0, 9.8, PAL.eyePupil, 0, 'i_erp'),
+  E(6.2, -12.4, 3.7, 3.7, PAL.featherWhite, 0, 'i_erh'),
+  R(9.5, -21.0,26.0, 8.6, PAL.featherWhite, 5, 'i_erc'),
+  R(9.5, -16.6,24.4, 2.3, PAL.ink, 5, 'i_erl'),
+  E(-9.5, -6.5, 6.8, 3.4, PAL.beakDark, 0, 'i_bkt'),
+  T(-9.5, -3.7, 7.2, 5.2, PAL.beakDark, 180, 'i_bk'),
+  E(-25, -58, 23, 15.5, PAL.ink,         22, 'i_hfr'),
+  E(-25, -58, 18.5,11.8,PAL.featherWhite,22, 'i_hfw'),
+  E(-34, -54, 11.5, 9.0,PAL.featherWhite,-18,'i_hft'),
+  R(8.5, -63, 37, 33, PAL.hatDark,     -10, 'i_hc'),
+  R(1.5, -64,  4.8,25, PAL.hatHi,       -7, 'i_hchi'),
+  R(7,   -51, 37,  9.2,PAL.hatBand,    -10, 'i_hb'),
+  R(7,   -55.6,37, 1.5,PAL.gold,       -10, 'i_hbg'),
+  E(6,   -44, 60,  9.5,PAL.hatDark,    -10, 'i_hbr'),
+  E(-8,  -53, 12.0,12.0,PAL.gold,      -10, 'i_hbg1'),
+  E(-8,  -53,  5.6, 5.6,PAL.goldHi,    -10, 'i_hbg2'),
 ];
 
 // ── 3. Protobuf 操作工具（严格复用 749 已验证的容器/图元字段约定） ──
@@ -764,7 +781,7 @@ makeImage('econ.shop736.jimi.sel', econRoot, 'root/econ.ui742',
 makeImage('econ.shop736.jimi.sel.side', econRoot, 'root/econ.ui742',
   toQxX(808, 13), toQxY(208, 219), 13 * 5 / 6, 219 * 5 / 6, '#CB963F', 100001, 0, true, shopSelAnchor);
 
-const SHELF_CX = 957, SHELF_CY = 336, SHELF_K = 0.90;
+const SHELF_CX = 957, SHELF_CY = 328, SHELF_K = 0.96;
 const shelfIconNodesLua = [];
 for (let i = 0; i < OFFICIAL_JIMI_ICON.length; i++) {
   const p = OFFICIAL_JIMI_ICON[i];
@@ -783,7 +800,7 @@ for (let i = 0; i < OFFICIAL_JIMI_ICON.length; i++) {
 makeCursor('econ.shop736.hit.jimi', econRoot, 'root/econ.ui742', 803, 203, 308, 229, true, shopHitAnchor);
 
 // ── 5. 商店右侧 749 兼容「旧纸叽米定格图标」（挂在 anim.under，与 s65 展台精准对齐） ──
-const UNDER_JIMI_CX = -122.33, UNDER_JIMI_CY = 152.0, UNDER_JIMI_K = 0.64;
+const UNDER_JIMI_CX = -122.33, UNDER_JIMI_CY = 161.5, UNDER_JIMI_K = 0.74;
 const shopUnderJimiNames = [];
 for (let i = 0; i < OFFICIAL_JIMI_ICON.length; i++) {
   const p = OFFICIAL_JIMI_ICON[i];
@@ -798,9 +815,9 @@ for (let i = 0; i < OFFICIAL_JIMI_ICON.length; i++) {
 }
 
 // ── 6. 商店右侧「星穹叽米」10 级分层骨骼动态舞台（挂在 econ.shop736.anim.top，随 749 覆纸动画弯曲） ──
-const STAGE_SCALE = 0.64;
+const STAGE_SCALE = 0.74;
 const STAGE_CX = -122.33;
-const STAGE_CY = -14.0;
+const STAGE_CY = -6.5;
 const animTopPath = 'root/econ.ui742/econ.shop736.anim.sheet/econ.shop736.anim.top';
 const stageRec = makeContainer('econ.shop736.jimi.stage', shopAnimTop, animTopPath, STAGE_CX, STAGE_CY, 174, 152, true, 0);
 const stagePath = `${animTopPath}/econ.shop736.jimi.stage`;
@@ -808,7 +825,7 @@ const stagePath = `${animTopPath}/econ.shop736.jimi.stage`;
 const boneRecs = { stage: stageRec };
 const bonePaths = { stage: stagePath };
 const stageLeafNames = { static: [], kf: {}, fxSpark: [], fxSweat: [] };
-const boneOrder = ['shadow', 'body', 'wingL', 'wingR', 'capeL', 'face', 'hat', 'fxSweat', 'fxSparkL', 'fxSparkR'];
+const boneOrder = ['shadow', 'body', 'wingL', 'wingR', 'capeR', 'face', 'hat', 'fxSweat', 'fxSparkL', 'fxSparkR'];
 
 function buildBone(bName) {
   const b = OFFICIAL_JIMI_RIG[bName];
@@ -823,9 +840,9 @@ function buildBone(bName) {
   const isSpark = bName === 'fxSparkL' || bName === 'fxSparkR';
   const isSweat = bName === 'fxSweat';
 
-  // body 内精确 3/4 Z-order：wingR（远侧右翼在身体后方）-> body 主体 -> capeL 左披风 -> wingL（近侧主导翼在披风外侧）-> face -> hat
+  // body 内精确朝左 3/4 Z-order：wingL（远侧左翼在身体后方）-> body 主体 -> capeR 近侧右肩披风 -> wingR（近侧右翼在披风外侧）-> face -> hat
   if (bName === 'body') {
-    buildBone('wingR');
+    buildBone('wingL');
   }
 
   for (let i = 0; i < b.parts.length; i++) {
@@ -851,8 +868,8 @@ function buildBone(bName) {
 
   if (bName === 'face') buildBone('fxSweat');
   if (bName === 'body') {
-    buildBone('capeL');
-    buildBone('wingL');
+    buildBone('capeR');
+    buildBone('wingR');
     buildBone('face');
     buildBone('hat');
   }
@@ -874,12 +891,12 @@ makeImage('econ.bag741.art742.slot02.select.face', econRoot, 'root/econ.ui742',
 
 const bagIconAnchor = g.byName.get('econ.bag741.qty.clue').id;
 const bagJimiIconLua = [];
-const BAG_K = 1.28;
+const BAG_K = 1.36;
 for (let i = 0; i < OFFICIAL_JIMI_ICON.length; i++) {
   const p = OFFICIAL_JIMI_ICON[i];
   const nm = `econ.bag741.item.jimi.${i + 1}`;
   const dx = 136 + (p.cx - p.w / 2) * BAG_K;
-  const dy = 176 + (p.cy - p.h / 2) * BAG_K;
+  const dy = 172 + (p.cy - p.h / 2) * BAG_K;
   const w1920 = p.w * BAG_K;
   const h1920 = p.h * BAG_K;
   makeImage(nm, econRoot, 'root/econ.ui742',
@@ -1339,106 +1356,112 @@ local function j758_apply_pose(h, timeSec)
   local t = timeSec % JIMI758_PERIOD
   local breath = math.sin(2 * JIMI758_PI * t / 2.0)
 
-  local bodyX, bodyY = 0, 18 + breath * 1.4
-  local bodySx, bodySy = 1 - breath * 0.012, 1 + breath * 0.015
+  local bodyX, bodyY = 0, 16 + breath * 1.2
+  local bodySx, bodySy = 1 - breath * 0.010, 1 + breath * 0.012
   local bodyRot = 0
-  local faceX, faceY, faceRot = 9, -15, 0
-  -- v3 3/4 视角流畅弧形双翼基态：wingL rot0=+8（自然垂抱左身），wingR rot0=-8（自然垂抱右身）
-  local wingLRot = 8
-  local wingRRot = -8
-  local capeLRot = 2.0 * math.sin(2 * JIMI758_PI * t / 2.0 - 0.7)
-  local hatX, hatY, hatRot = 12, -50, -17 + 1.8 * math.sin(2 * JIMI758_PI * t / 2.0 - 0.5)
+  local faceX, faceY, faceRot = -9.5, -13, 0
+  -- v6 朝左 3/4 视角紧凑竖梨形流畅双翼基态：wingL rot0=+11（贴合左腹），wingR rot0=-11（贴合右腹）
+  local wingLRot = 11
+  local wingRRot = -11
+  local capeRRot = 1.6 * math.sin(2 * JIMI758_PI * t / 2.0 - 0.7)
+  local hatX, hatY, hatRot = 7.5, -44, -10 + 1.4 * math.sin(2 * JIMI758_PI * t / 2.0 - 0.5)
   local shadowSx, shadowSy = 1, 1
 
   local eyeMode = "eye_calm"
   local beakOpen = false
   local sparkOn, sparkScale, sparkRot, sparkDx, sparkDy = false, 0.01, 0, 0, 0
-  local sweatOn, sweatY, sweatSy = false, -16, 1
+  local sweatOn, sweatY, sweatSy = false, -13, 1
 
   if t < 2.2 then
-    -- Act 1 [0.0-2.2s]: 演播室 3/4 冷静开场 + 经典近侧单翅优雅平举示意（对照 2.5 前瞻 idx=55）+ 眨眼
+    -- Act 1 [0.0-2.2s]: 演播室朝左 3/4 冷静开场 + 画面左翼单翅优雅平举示意（对照 2.5 前瞻 idx=55）+ 眨眼
     local u = t / 2.2
     local rk = math.sin(JIMI758_PI * j758_clamp((u - 0.20) / 0.60, 0, 1)) ^ 1.2
-    wingLRot = wingLRot - 82.0 * rk
-    wingRRot = wingRRot + 12.0 * rk
-    bodyRot = -2.2 * rk
-    faceRot = 2.0 * rk
-    capeLRot = capeLRot - 8.0 * rk
-    hatRot = hatRot + 2.5 * math.sin(JIMI758_PI * u)
+    wingLRot = wingLRot - 66.0 * rk
+    wingRRot = wingRRot + 10.0 * rk
+    bodyRot = 2.0 * rk
+    faceRot = -1.8 * rk
+    capeRRot = capeRRot + 5.0 * rk
+    hatRot = hatRot - 2.0 * math.sin(JIMI758_PI * u)
     if t >= 1.72 and t <= 1.86 then eyeMode = "eye_think" end
   elseif t < 4.4 then
-    -- Act 2 [2.2-4.4s]: 前瞻播报讲解（钩状小黑喙连珠开合 + 节奏点头 + 左翼手势节拍 + 披风摆动）
+    -- Act 2 [2.2-4.4s]: 前瞻播报讲解（精致小黑钩喙连珠开合 + 节奏点头 + 左翼手势节拍 + 右肩披风摆动）
     local u = (t - 2.2) / 2.2
     local env = math.sin(JIMI758_PI * u) ^ 0.7
     local beat = math.sin(2 * JIMI758_PI * (t - 2.2) / 0.55)
-    bodyY = bodyY - 3.2 * math.abs(beat) * env
-    bodyRot = 3.8 * beat * env
-    faceY = faceY + 2.0 * beat * env
-    faceRot = 3.2 * math.sin(4 * JIMI758_PI * u) * env
-    wingLRot = wingLRot + (-42.0 - 24.0 * math.sin(5 * JIMI758_PI * u)) * env
-    wingRRot = wingRRot + (20.0 + 14.0 * math.sin(5 * JIMI758_PI * u)) * env
-    capeLRot = capeLRot - 10.0 * env + 5.5 * math.sin(5 * JIMI758_PI * u - 0.5) * env
-    hatY = hatY - 3.0 * math.max(0, -beat) * env
-    hatRot = hatRot - 4.5 * beat * env
+    bodyY = bodyY - 2.5 * math.abs(beat) * env
+    bodyRot = -3.0 * beat * env
+    faceY = faceY + 1.8 * beat * env
+    faceRot = -2.6 * math.sin(4 * JIMI758_PI * u) * env
+    wingLRot = wingLRot + (-38.0 - 18.0 * math.sin(5 * JIMI758_PI * u)) * env
+    wingRRot = wingRRot + (18.0 + 12.0 * math.sin(5 * JIMI758_PI * u)) * env
+    capeRRot = capeRRot + 6.0 * env - 3.5 * math.sin(5 * JIMI758_PI * u - 0.5) * env
+    hatY = hatY - 2.0 * math.max(0, -beat) * env
+    hatRot = hatRot + 3.2 * beat * env
     if math.sin(10 * JIMI758_PI * u) > -0.05 and u > 0.08 and u < 0.92 then beakOpen = true end
   elseif t < 6.6 then
-    -- Act 3 [4.4-6.6s]: 经典弯月笑眼展翅欢呼（流畅双翼大幅舒展扑腾 + 双段弹性跳 + 礼帽惯性滞后浮起 + 金星芒）
+    -- Act 3 [4.4-6.6s]: 经典弯月笑眼双翼上扬扑腾欢呼（对照 idx=54，收敛跳高保证顶边安全余量 + 深描边金星芒）
     local u = (t - 4.4) / 2.2
     local env = math.sin(JIMI758_PI * u) ^ 0.65
     local hop = math.abs(math.sin(2 * JIMI758_PI * u))
     local flap = math.sin(6 * JIMI758_PI * u)
-    bodyY = 18 - 16.0 * hop * env
-    bodySx = 1 - 0.05 * hop * env + 0.04 * (1 - hop) * env
-    bodySy = 1 + 0.06 * hop * env - 0.04 * (1 - hop) * env
-    bodyRot = 4.0 * math.sin(4 * JIMI758_PI * u) * env
-    shadowSx = 1 - 0.22 * hop * env
-    shadowSy = 1 - 0.16 * hop * env
-    wingLRot = wingLRot + (-90.0 - 22.0 * flap) * env
-    wingRRot = wingRRot + (90.0 + 22.0 * flap) * env
-    capeLRot = (-18.0 - 10.0 * hop) * env
+    bodyY = 16 - 7.5 * hop * env
+    bodySx = 1 - 0.04 * hop * env + 0.03 * (1 - hop) * env
+    bodySy = 1 + 0.05 * hop * env - 0.03 * (1 - hop) * env
+    bodyRot = -3.0 * math.sin(4 * JIMI758_PI * u) * env
+    shadowSx = 1 - 0.16 * hop * env
+    shadowSy = 1 - 0.12 * hop * env
+    wingLRot = wingLRot + (-70.0 - 10.0 * flap) * env
+    wingRRot = wingRRot + (70.0 + 10.0 * flap) * env
+    capeRRot = (10.0 + 6.0 * hop) * env
     local hatLag = math.abs(math.sin(math.max(0, 2 * JIMI758_PI * u - 0.35)))
-    hatY = -50 - 9.5 * hatLag * env
-    hatRot = -17 - 8.5 * math.sin(4 * JIMI758_PI * u - 0.3) * env
+    hatY = -44 - 3.5 * hatLag * env
+    hatRot = -10 + 5.5 * math.sin(4 * JIMI758_PI * u - 0.3) * env
     eyeMode = "eye_smile"
     beakOpen = (u > 0.12 and u < 0.88)
     sparkOn = true
-    sparkScale = (0.65 + 0.45 * math.abs(math.sin(4 * JIMI758_PI * u))) * env
+    sparkScale = (0.72 + 0.36 * math.abs(math.sin(4 * JIMI758_PI * u))) * env
     sparkRot = 180 * u
-    sparkDx = 6 * env
-    sparkDy = -6 * hop * env
-  elseif t < 8.2 then
-    -- Act 4 [6.6-8.2s]: 震撼大揭秘（全睁亮黄绿大眼 + 双翼大张强调 + 微颤）
-    local u = (t - 6.6) / 1.6
+    sparkDx = 5 * env
+    sparkDy = -4 * hop * env
+  elseif t < 8.0 then
+    -- Act 4 [6.6-8.0s]: 震撼大揭秘（全睁亮黄绿大眼 + 双翼大张强调）
+    local u = (t - 6.6) / 1.4
     local env = math.sin(JIMI758_PI * u) ^ 0.75
-    bodyY = 18 - 6.5 * env
-    bodySx = 1 + 0.04 * env
-    bodySy = 1 + 0.04 * env
-    bodyRot = -2.5 * env + 1.6 * math.sin(10 * JIMI758_PI * u) * env
-    wingLRot = wingLRot + (-92.0 + 8.0 * math.sin(8 * JIMI758_PI * u)) * env
-    wingRRot = wingRRot + (92.0 - 8.0 * math.sin(8 * JIMI758_PI * u)) * env
-    capeLRot = -14.0 * env
-    hatY = -50 - 4.8 * env
-    hatRot = -17 + 5.0 * env
+    bodyY = 16 - 4.5 * env
+    bodySx = 1 + 0.035 * env
+    bodySy = 1 + 0.035 * env
+    bodyRot = 2.0 * env + 1.3 * math.sin(10 * JIMI758_PI * u) * env
+    wingLRot = wingLRot + (-72.0 + 5.0 * math.sin(8 * JIMI758_PI * u)) * env
+    wingRRot = wingRRot + (72.0 - 5.0 * math.sin(8 * JIMI758_PI * u)) * env
+    capeRRot = 9.0 * env
+    hatY = -44 - 2.6 * env
+    hatRot = -10 - 3.5 * env
     eyeMode = "eye_wide"
     beakOpen = (u > 0.15 and u < 0.80)
   else
-    -- Act 5 [8.2-10.0s]: 闭目沉思吐槽（低头微颤 + 额角蓝汗滴滑落）-> 冷静收尾归位
-    local u = (t - 8.2) / 1.8
+    -- Act 5 [8.0-10.0s]: 拆分两段——前段半睁斜视流汗吐槽(idx=19)，后段汗滴退去闭目低头沉思(idx=53)
+    local u = (t - 8.0) / 2.0
     local env = math.sin(JIMI758_PI * u) ^ 0.85
-    bodyY = 18 + 4.0 * env
-    bodyRot = 3.2 * env + 1.0 * math.sin(14 * JIMI758_PI * u) * env
-    faceY = -15 + 3.0 * env
-    faceRot = -4.5 * env
-    wingLRot = wingLRot + 8.0 * env
-    wingRRot = wingRRot - 8.0 * env
-    capeLRot = 5.0 * env
-    hatRot = -17 + 4.5 * env
-    eyeMode = (u < 0.82) and "eye_think" or "eye_calm"
-    if u > 0.10 and u < 0.80 then
-      local su = (u - 0.10) / 0.70
-      sweatOn = true
-      sweatY = -16 + 20.0 * (su ^ 1.7)
-      sweatSy = 1.0 + 0.18 * su
+    bodyY = 16 + 3.0 * env
+    bodyRot = -2.6 * env + 0.8 * math.sin(14 * JIMI758_PI * u) * env
+    faceY = -13 + 2.5 * env
+    faceRot = 3.6 * env
+    wingLRot = wingLRot + 6.0 * env
+    wingRRot = wingRRot - 6.0 * env
+    capeRRot = -3.5 * env
+    hatRot = -10 - 3.2 * env
+    if u < 0.58 then
+      eyeMode = "eye_deadpan"
+      if u > 0.06 and u < 0.56 then
+        local su = (u - 0.06) / 0.50
+        sweatOn = true
+        sweatY = -13 + 17.5 * (su ^ 1.6)
+        sweatSy = 1.0 + 0.16 * su
+      end
+    elseif u < 0.90 then
+      eyeMode = "eye_think"
+    else
+      eyeMode = "eye_calm"
     end
   end
 
@@ -1449,9 +1472,18 @@ local function j758_apply_pose(h, timeSec)
     pcall(j758_set_scale, B.body, bodySx, bodySy)
     pcall(j758_set_rot, B.body, bodyRot)
   end
-  if B.wingL then pcall(j758_set_rot, B.wingL, wingLRot) end
-  if B.wingR then pcall(j758_set_rot, B.wingR, wingRRot) end
-  if B.capeL then pcall(j758_set_rot, B.capeL, capeLRot) end
+  -- 柔和近等比张翼（消除 v4 单轴 scaleY=0.64 压扁失真）
+  if B.wingL then
+    local openL = j758_clamp(math.abs(wingLRot - 11) / 70, 0, 1)
+    pcall(j758_set_rot, B.wingL, wingLRot)
+    pcall(j758_set_scale, B.wingL, 0.92 + 0.04 * openL, 0.90 + 0.05 * openL)
+  end
+  if B.wingR then
+    local openR = j758_clamp(math.abs(wingRRot + 11) / 70, 0, 1)
+    pcall(j758_set_rot, B.wingR, wingRRot)
+    pcall(j758_set_scale, B.wingR, 0.92 + 0.04 * openR, 0.90 + 0.05 * openR)
+  end
+  if B.capeR then pcall(j758_set_rot, B.capeR, capeRRot) end
   if B.face then
     pcall(j758_set_pos, B.face, faceX * S, -faceY * S)
     pcall(j758_set_rot, B.face, faceRot)
@@ -1462,7 +1494,7 @@ local function j758_apply_pose(h, timeSec)
   end
 
   if jimi758_st.eye ~= eyeMode then
-    for _, ek in ipairs({"eye_calm", "eye_smile", "eye_wide", "eye_think"}) do
+    for _, ek in ipairs({"eye_calm", "eye_deadpan", "eye_smile", "eye_wide", "eye_think"}) do
       j758_set_list_vis(h.kf[ek], ek == eyeMode)
     end
     jimi758_st.eye = eyeMode
@@ -1481,12 +1513,12 @@ local function j758_apply_pose(h, timeSec)
   end
   if sparkOn then
     if B.fxSparkL then
-      pcall(j758_set_pos, B.fxSparkL, (-78 - sparkDx) * S, -(-52 + sparkDy) * S)
+      pcall(j758_set_pos, B.fxSparkL, (-64 - sparkDx) * S, -(-42 + sparkDy) * S)
       pcall(j758_set_scale, B.fxSparkL, sparkScale, sparkScale)
       pcall(j758_set_rot, B.fxSparkL, sparkRot)
     end
     if B.fxSparkR then
-      pcall(j758_set_pos, B.fxSparkR, (78 + sparkDx) * S, -(-54 + sparkDy) * S)
+      pcall(j758_set_pos, B.fxSparkR, (64 + sparkDx) * S, -(-44 + sparkDy) * S)
       pcall(j758_set_scale, B.fxSparkR, sparkScale * 0.9, sparkScale * 0.9)
       pcall(j758_set_rot, B.fxSparkR, -sparkRot)
     end
@@ -1498,7 +1530,7 @@ local function j758_apply_pose(h, timeSec)
     jimi758_st.sweat = sweatOn
   end
   if sweatOn and B.fxSweat then
-    pcall(j758_set_pos, B.fxSweat, 43 * S, -sweatY * S)
+    pcall(j758_set_pos, B.fxSweat, 36 * S, -sweatY * S)
     pcall(j758_set_scale, B.fxSweat, 0.95, sweatSy)
   end
 end
@@ -1550,13 +1582,13 @@ patchOnce('  sync_econ_paper_anim749(dt)', '  sync_econ_paper_anim749(dt)\n  syn
 
 const oldMark = 'v757 / 教程图文间距与提示图标';
 assert.equal(lua.split(oldMark).length, 3, 'v757 构建标记数量不为 2');
-lua = lua.replaceAll(oldMark, 'v758_v3 / 星穹叽米3/4高精重修动画上架商城');
+lua = lua.replaceAll(oldMark, 'v758_v7 / 星穹叽米官方前瞻官方素材重拟合动画上架商城');
 leaf.field.payload = Buffer.from(lua, 'utf8');
 
 // ── 9. 写盘与落盘硬断言 ──
 const expectRecs = origRecCount + createdRecs.length;
 const report = writeGil(g, outGil, {
-  label: '758_v3 星穹叽米3/4高精重修动画上架商城',
+  label: '758_v7 星穹叽米官方前瞻官方素材重拟合动画上架商城',
   expectMarker: 'v758',
   expectRecs,
   assert(disk) {
@@ -1580,11 +1612,11 @@ const report = writeGil(g, outGil, {
   },
 });
 
-const luaOut = path.join(outDir, '758_v3_内嵌脚本.lua');
+const luaOut = path.join(outDir, '758_v7_内嵌脚本.lua');
 fs.writeFileSync(luaOut, findScriptLeaf(report.g2).buf);
 
 const summary = {
-  version: '758_v3',
+  version: '758_v7',
   baseGil: '757_教程图文间距与提示图标.gil',
   baseSha256: sha(g.src),
   outGil: path.basename(outGil),
@@ -1592,7 +1624,7 @@ const summary = {
   baseControls: origRecCount,
   addedControls: createdRecs.length,
   totalControls: report.recs,
-  referenceSource: '《崩坏：星穹铁道》2.5前瞻特别节目(BV1ox4y1s71J) 3/4演播室官方2D叽米实帧(idx=19/20/53/54/55)',
+  referenceSource: '《崩坏：星穹铁道》2.5前瞻特别节目(BV1ox4y1s71J) 朝左3/4紧凑竖梨形官方2D叽米实帧(idx=19/20/53/54/55) + 210b0b3dd2a4复核意见',
   jimiFitSummary: Object.fromEntries(Object.entries(fitted).map(([k, v]) => [k, { raw: v.rawCount, opt: v.optCount, coverage: v.optCov, overflow: v.overflow }])),
   jimiStageBones: boneOrder.length,
   jimiStageLeaves: stageLeafNames.static.length + stageLeafNames.fxSpark.length + stageLeafNames.fxSweat.length + Object.values(stageLeafNames.kf).reduce((s, a) => s + a.length, 0),
@@ -1601,11 +1633,11 @@ const summary = {
   jimiBagIconLeaves: OFFICIAL_JIMI_ICON.length,
   shopPrice: 5,
   animPeriodSec: 10.0,
-  animActs: ['Act1_3/4冷静开场与流畅单翼平举示意', 'Act2_播报讲解连珠张喙点头', 'Act3_弯月笑眼流畅双翼扑腾欢呼', 'Act4_全睁黄绿大眼双翼大张揭秘', 'Act5_闭目沉思流汗冷静收尾'],
+  animActs: ['Act1_朝左3/4冷静开场与左翼单翅示意', 'Act2_播报讲解小喙连珠点头', 'Act3_弯月笑眼双翼扑腾欢呼', 'Act4_全睁黄绿大眼双翼大张揭秘', 'Act5_半睁斜视流汗吐槽转闭目沉思'],
   allOpaque255: true,
 };
-fs.writeFileSync(path.join(outDir, '758_v3_结构报告.json'), JSON.stringify(summary, null, 2) + '\n');
-console.log('已成功构建 758_v3 存档:', outGil);
+fs.writeFileSync(path.join(outDir, '758_v7_结构报告.json'), JSON.stringify(summary, null, 2) + '\n');
+console.log('已成功构建 758_v7 存档:', outGil);
 console.log(JSON.stringify(summary, null, 2));
 
 const syn = spawnSync('luac', ['-p', luaOut], { encoding: 'utf8' });

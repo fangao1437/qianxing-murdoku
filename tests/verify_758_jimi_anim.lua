@@ -200,44 +200,59 @@ check("jimi_stage_active_act1",
   and sb:find("econ.shop736.jimi.kf.eye_smile.1")._raw._visible == false,
   "stage=on, body.p1=on, eye_calm=on")
 
--- 4. 连续步进完整 10.0s 周期（250 × 0.04s），验证全部 5 幕前瞻直播动作与 6 组关键帧 + 互斥律
+-- 4. 连续步进完整 10.0s 周期（250 × 0.04s），验证全部 5 幕前瞻直播动作、5 眼型互斥律、流汗配半睁斜视(eye_deadpan)及有效跳动/翼展
 local seen = {
-  calm = false, smile = false, wide = false, think = false,
+  calm = false, deadpan = false, smile = false, wide = false, think = false,
   beakOpen = false, beakClosed = false, sparkOn = false, sweatOn = false,
+  sweatWithDeadpan = false, sweatWithThink = false,
   minBodyY = 1e9, maxBodyY = -1e9, maxWingR = -1e9, minWingL = 1e9, maxHatY = -1e9,
 }
 local bBody = sb:find("econ.shop736.jimi.body")._raw
 local bWingL = sb:find("econ.shop736.jimi.wingL")._raw
 local bWingR = sb:find("econ.shop736.jimi.wingR")._raw
 local bHat = sb:find("econ.shop736.jimi.hat")._raw
+local eyeKeys = {"eye_calm", "eye_deadpan", "eye_smile", "eye_wide", "eye_think"}
 for step = 1, 250 do
   sb:step(1, 0.04)
-  if sb:find("econ.shop736.jimi.kf.eye_calm.1")._raw._visible then seen.calm = true end
-  if sb:find("econ.shop736.jimi.kf.eye_smile.1")._raw._visible then seen.smile = true end
-  if sb:find("econ.shop736.jimi.kf.eye_wide.1")._raw._visible then seen.wide = true end
-  if sb:find("econ.shop736.jimi.kf.eye_think.1")._raw._visible then seen.think = true end
+  local isCalm    = sb:find("econ.shop736.jimi.kf.eye_calm.1")._raw._visible
+  local isDeadpan = sb:find("econ.shop736.jimi.kf.eye_deadpan.1")._raw._visible
+  local isSmile   = sb:find("econ.shop736.jimi.kf.eye_smile.1")._raw._visible
+  local isWide    = sb:find("econ.shop736.jimi.kf.eye_wide.1")._raw._visible
+  local isThink   = sb:find("econ.shop736.jimi.kf.eye_think.1")._raw._visible
+  local isSweat   = sb:find("econ.shop736.jimi.fxSweat.p1")._raw._visible
+  if isCalm then seen.calm = true end
+  if isDeadpan then seen.deadpan = true end
+  if isSmile then seen.smile = true end
+  if isWide then seen.wide = true end
+  if isThink then seen.think = true end
   if sb:find("econ.shop736.jimi.kf.beak_open.1")._raw._visible then seen.beakOpen = true end
   if sb:find("econ.shop736.jimi.kf.beak_closed.1")._raw._visible then seen.beakClosed = true end
   if sb:find("econ.shop736.jimi.fxSparkL.p1")._raw._visible then seen.sparkOn = true end
-  if sb:find("econ.shop736.jimi.fxSweat.p1")._raw._visible then seen.sweatOn = true end
+  if isSweat then
+    seen.sweatOn = true
+    if isDeadpan then seen.sweatWithDeadpan = true end
+    if isThink then seen.sweatWithThink = true end
+  end
   if bBody._py < seen.minBodyY then seen.minBodyY = bBody._py end
   if bBody._py > seen.maxBodyY then seen.maxBodyY = bBody._py end
   if bWingR._rz > seen.maxWingR then seen.maxWingR = bWingR._rz end
   if bWingL._rz < seen.minWingL then seen.minWingL = bWingL._rz end
   if bHat._py > seen.maxHatY then seen.maxHatY = bHat._py end
   local lit = 0
-  for _, ek in ipairs({"eye_calm", "eye_smile", "eye_wide", "eye_think"}) do
+  for _, ek in ipairs(eyeKeys) do
     if sb:find("econ.shop736.jimi.kf." .. ek .. ".1")._raw._visible then lit = lit + 1 end
   end
   assert(lit == 1, "eye keyframes not mutually exclusive at step=" .. step .. " lit=" .. lit)
 end
 check("all_5_acts_and_keyframes_verified",
-  seen.calm and seen.smile and seen.wide and seen.think
+  seen.calm and seen.deadpan and seen.smile and seen.wide and seen.think
   and seen.beakOpen and seen.beakClosed and seen.sparkOn and seen.sweatOn
-  and (seen.maxBodyY - seen.minBodyY) > 10
-  and seen.maxWingR > 65 and seen.minWingL < -65,
-  string.format("bodySpan=%.2f maxWingR=%.1f minWingL=%.1f maxHatY=%.2f",
-    seen.maxBodyY - seen.minBodyY, seen.maxWingR, seen.minWingL, seen.maxHatY))
+  and seen.sweatWithDeadpan and (not seen.sweatWithThink)
+  and (seen.maxBodyY - seen.minBodyY) > 6.5 and (seen.maxBodyY - seen.minBodyY) < 12.0
+  and seen.maxWingR > 60 and seen.minWingL < -60,
+  string.format("bodySpan=%.2f maxWingR=%.1f minWingL=%.1f maxHatY=%.2f sweatDeadpan=%s sweatThink=%s",
+    seen.maxBodyY - seen.minBodyY, seen.maxWingR, seen.minWingL, seen.maxHatY,
+    tostring(seen.sweatWithDeadpan), tostring(seen.sweatWithThink)))
 
 -- 5. 从星穹叽米切换至线索核验券：确认叽米舞台彻底熄灭 + 749 覆纸动画旧纸呈现叽米定格图标，落平后自动熄灭
 sb:action({ action = "store_clue" })

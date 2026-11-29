@@ -1,0 +1,112 @@
+{
+  "version": "758_v5",
+  "baseGil": "757_教程图文间距与提示图标.gil",
+  "baseSha256": "3c6b9119a0e72915ef05d436490916cd53edc9ee266c1a7c9e199373ca0a7e18",
+  "outGil": "758_星穹叽米动画上架商城_v5.gil",
+  "outSha256": "e859b1331c5015272001881649a6240e3fdf678ec5c16fe7a58f69dbfbcf2c54",
+  "baseControls": 7860,
+  "addedControls": 489,
+  "totalControls": 8349,
+  "referenceSource": "《崩坏：星穹铁道》2.5前瞻特别节目(BV1ox4y1s71J) 朝左3/4演播室官方2D叽米实帧(idx=19/20/53/54/55) + 210b0b3dd2a4复核意见",
+  "jimiFitSummary": {
+    "hatCrownRim": {
+      "raw": 14,
+      "opt": 4,
+      "coverage": 99.97,
+      "overflow": 0
+    },
+    "hatCrown": {
+      "raw": 14,
+      "opt": 4,
+      "coverage": 100,
+      "overflow": 0
+    },
+    "featherBaseRim": {
+      "raw": 14,
+      "opt": 4,
+      "coverage": 100,
+      "overflow": 0
+    },
+    "featherBase": {
+      "raw": 14,
+      "opt": 4,
+      "coverage": 100,
+      "overflow": 0
+    },
+    "capeRRim": {
+      "raw": 19,
+      "opt": 5,
+      "coverage": 95.68,
+      "overflow": 0
+    },
+    "capeRMain": {
+      "raw": 19,
+      "opt": 5,
+      "coverage": 97.92,
+      "overflow": 0
+    },
+    "capeLRim": {
+      "raw": 19,
+      "opt": 5,
+      "coverage": 98.4,
+      "overflow": 0
+    },
+    "capeLMain": {
+      "raw": 19,
+      "opt": 5,
+      "coverage": 98.87,
+      "overflow": 0
+    },
+    "lapelL": {
+      "raw": 14,
+      "opt": 3,
+      "coverage": 99.84,
+      "overflow": 0
+    },
+    "lapelR": {
+      "raw": 14,
+      "opt": 3,
+      "coverage": 99.71,
+      "overflow": 0
+    },
+    "jabotRim": {
+      "raw": 19,
+      "opt": 5,
+      "coverage": 99.45,
+      "overflow": 0
+    },
+    "jabotBody": {
+      "raw": 19,
+      "opt": 5,
+      "coverage": 100,
+      "overflow": 0
+    },
+    "beakClosed": {
+      "raw": 9,
+      "opt": 2,
+      "coverage": 100,
+      "overflow": 0
+    },
+    "sweatCone": {
+      "raw": 9,
+      "opt": 1,
+      "coverage": 100,
+      "overflow": 0
+    }
+  },
+  "jimiStageBones": 10,
+  "jimiStageLeaves": 296,
+  "jimiShelfIconLeaves": 58,
+  "jimiUnderIconLeaves": 58,
+  "jimiBagIconLeaves": 58,
+  "shopPrice": 5,
+  "animPeriodSec": 10,
+  "animActs": [
+    "Act1_朝左3/4冷静开场与左翼单翅示意",
+    "Act2_播报讲解小喙连珠点头",
+    "Act3_弯月笑眼双翼扑腾欢呼",
+    "Act4_全睁黄绿大眼双翼大张揭秘",
+    "Act5_半睁斜视流汗吐槽转闭目沉思"
+  ],
+  "allOpaque255": true
+}
