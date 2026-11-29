@@ -1,0 +1,166 @@
+{
+  "version": "749",
+  "baseVersion": "748",
+  "baseSha256": "312c06738ae049b27f318f7dafb4e844773249821b7ea4d9ff65f6f339741ef3",
+  "outputPath": "D:\\新建文件夹\\miHoYo Launcher\\qianxing-murdoku\\749_背包商店右侧纸张切换动画\\749_背包商店右侧纸张切换动画.gil",
+  "outputBytes": 7853565,
+  "outputSha256": "f36588e621183d9d73629c9a79e8d30f4576eb535960af70923620869becc557",
+  "recordsBefore": 8578,
+  "recordsAfter": 8659,
+  "recordsAdded": 81,
+  "shopMovedControls": 61,
+  "bagMovedControls": 12,
+  "shopBase": {
+    "cx": 448.3333435058594,
+    "cy": -28.33333396911621,
+    "w": 510,
+    "h": 660
+  },
+  "bagBase": {
+    "cx": 395.6666564941406,
+    "cy": -44,
+    "w": 408.5,
+    "h": 616.3333129882812
+  },
+  "scriptBytesBefore": 835476,
+  "scriptBytesAfter": 854537,
+  "staticGates": {
+    "syntaxPass": true,
+    "newGlobalGetVs748": 0,
+    "newGlobalSetVs748": 0,
+    "worldPosExactMatch": true
+  },
+  "shopColdRender": "[murdoku] ===== 构建标记 v749 / 背包与商店右侧纸张切换动画 =====\r\n[murdoku] 网格视窗：cfg.clues_grid_prefab 没有配置 ⇒ 不启用（继续走老路径；模板索引请填在 main.lua）\r\nCOLD=1641 WRITES=13612 COLD_FINDS=68 FINDS=2874",
+  "animVerification": {
+    "checks": {
+      "bag_paper_anim": {
+        "done": {
+          "px": 395.6667,
+          "py": -44,
+          "rz": 0,
+          "underVis": false
+        },
+        "enter": {
+          "title": "调查背包",
+          "underVis": false
+        },
+        "leaveAbort": {
+          "afterVis": false,
+          "midBefore": true,
+          "px": 395.6667,
+          "py": -44,
+          "rz": 0
+        },
+        "pass": true,
+        "reenter": {
+          "title": "调查背包",
+          "underVis": false
+        },
+        "steady": {
+          "getKids": 0,
+          "setPos": 0,
+          "setRot": 0
+        },
+        "step1": {
+          "liveTitle": "位置揭示券",
+          "moved": true,
+          "uTitle": "调查背包",
+          "underVis": true
+        },
+        "step2": {
+          "liveTitle": "线索核验券",
+          "uTitle": "位置揭示券",
+          "underVis": true
+        }
+      },
+      "render_does_not_clobber_anim_transform": {
+        "after": {
+          "px": 457.2233,
+          "py": -14.0535
+        },
+        "before": {
+          "px": 457.2233,
+          "py": -14.0535
+        },
+        "pass": true
+      },
+      "shop_icon_layers_on_under_sheet": {
+        "clueToEmpty": {
+          "liveClue": false,
+          "uClue": true,
+          "uPos": false
+        },
+        "pass": true,
+        "posToClue": {
+          "liveClue": true,
+          "livePos": false,
+          "uClue": false,
+          "uPos": true
+        }
+      },
+      "shop_paper_anim": {
+        "clear": {
+          "endVis": false,
+          "liveName": "道具名称",
+          "uName": "线索核验券",
+          "underVis": true
+        },
+        "done": {
+          "px": 448.3333,
+          "py": -28.3333,
+          "rz": 0,
+          "underVis": false
+        },
+        "enter": {
+          "name": "道具名称",
+          "px": 448.3333,
+          "py": -28.3333,
+          "underVis": false
+        },
+        "interrupt": {
+          "liveName": "线索核验券",
+          "moved": true,
+          "uName": "位置揭示券",
+          "underVis": true
+        },
+        "mid1": {
+          "liveName": "位置揭示券",
+          "px": 532.3333,
+          "py": -62.3333,
+          "rz": -2.5,
+          "uName": "道具名称",
+          "underVis": true
+        },
+        "mid2": {
+          "px": 465.007,
+          "py": -35.0822,
+          "rz": -0.4962
+        },
+        "pass": true,
+        "sameClick": {
+          "px": 448.3333,
+          "underVis": false
+        },
+        "steady": {
+          "getKids": 0,
+          "setPos": 0,
+          "setRot": 0
+        },
+        "zOrder": {
+          "hitPurchase": 70,
+          "s148": 71,
+          "sheet": 26
+        }
+      },
+      "shop_status_text_change_triggers_anim": {
+        "newText": "请先选择道具",
+        "oldText": "",
+        "pass": true,
+        "settled": true,
+        "triggered": true
+      }
+    },
+    "pass": true,
+    "schema": "749-paper-anim-v1"
+  }
+}

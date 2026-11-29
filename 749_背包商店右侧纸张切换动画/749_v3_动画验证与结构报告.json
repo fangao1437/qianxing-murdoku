@@ -1,0 +1,208 @@
+{
+  "version": "749_v3",
+  "baseVersion": "748",
+  "baseSha256": "312c06738ae049b27f318f7dafb4e844773249821b7ea4d9ff65f6f339741ef3",
+  "outputPath": "D:\\新建文件夹\\miHoYo Launcher\\qianxing-murdoku\\749_背包商店右侧纸张切换动画\\749_背包商店右侧纸张切换动画_v3.gil",
+  "outputBytes": 7832054,
+  "outputSha256": "b0f1626cbb7f926391e0b78248a68a455e904211f6ec36d11301afe19a51ed4d",
+  "recordsBefore": 8578,
+  "recordsAfter": 8634,
+  "recordsAdded": 56,
+  "shopMovedControls": 35,
+  "shopFixedHeaderAndButtons": [
+    "s8",
+    "s9",
+    "s37",
+    "s38",
+    "s43..s64",
+    "name",
+    "s71..s74",
+    "cancel",
+    "purchase"
+  ],
+  "shopCardTheme": {
+    "outerBoard": "#ECE2CC",
+    "cardBorder": "#B89872",
+    "cardFace": "#F7F0DF"
+  },
+  "zeroSemiTransparentArtifacts": true,
+  "bagMovedControls": 12,
+  "shopBase": {
+    "cx": 444,
+    "cy": -19,
+    "w": 468,
+    "h": 530
+  },
+  "bagBase": {
+    "cx": 395.6666564941406,
+    "cy": -44,
+    "w": 408.5,
+    "h": 616.3333129882812
+  },
+  "scriptBytesBefore": 835476,
+  "scriptBytesAfter": 853461,
+  "staticGates": {
+    "syntaxPass": true,
+    "newGlobalGetVs748": 0,
+    "newGlobalSetVs748": 0,
+    "worldPosExactMatch": true
+  },
+  "shopColdRender": "[murdoku] ===== 构建标记 v749_v3 / 纯纸张微卷覆放与无购买误触发 =====\r\n[murdoku] 网格视窗：cfg.clues_grid_prefab 没有配置 ⇒ 不启用（继续走老路径；模板索引请填在 main.lua）\r\nCOLD=1643 WRITES=13638 COLD_FINDS=68 FINDS=2886",
+  "animVerification": {
+    "checks": {
+      "bag_paper_anim": {
+        "done": {
+          "px": 395.6667,
+          "py": -44,
+          "rz": 0,
+          "underVis": false
+        },
+        "enter": {
+          "title": "调查背包",
+          "underVis": false
+        },
+        "leaveAbort": {
+          "afterVis": false,
+          "midBefore": true,
+          "px": 395.6667,
+          "py": -44,
+          "rz": 0
+        },
+        "noSemiArtifacts": true,
+        "pass": true,
+        "reenter": {
+          "title": "调查背包",
+          "underVis": false
+        },
+        "steady": {
+          "getKids": 0,
+          "setPos": 0,
+          "setRot": 0
+        },
+        "step1": {
+          "liveTitle": "位置揭示券",
+          "midSx": 0.964,
+          "moved": true,
+          "sx": 0.84,
+          "sy": 1.044,
+          "uTitle": "调查背包",
+          "underVis": true
+        },
+        "step2": {
+          "liveTitle": "线索核验券",
+          "uTitle": "位置揭示券",
+          "underVis": true
+        }
+      },
+      "render_does_not_clobber_anim_transform": {
+        "after": {
+          "px": 459.9193,
+          "py": -12.1595
+        },
+        "before": {
+          "px": 459.9193,
+          "py": -12.1595
+        },
+        "pass": true
+      },
+      "shop_icon_layers_on_under_sheet": {
+        "clueToEmpty": {
+          "liveClue": false,
+          "uClue": true,
+          "uPos": false
+        },
+        "pass": true,
+        "posToClue": {
+          "liveClue": true,
+          "livePos": false,
+          "uClue": false,
+          "uPos": true
+        }
+      },
+      "shop_paper_anim": {
+        "clear": {
+          "endVis": false,
+          "livePrice": "",
+          "uPrice": "3 调查币",
+          "underVis": true
+        },
+        "done": {
+          "px": 444,
+          "py": -19,
+          "rz": 0,
+          "underVis": false
+        },
+        "enter": {
+          "px": 444,
+          "py": -19,
+          "underVis": false
+        },
+        "interrupt": {
+          "livePrice": "3 调查币",
+          "moved": true,
+          "uPrice": "6 调查币",
+          "underVis": true
+        },
+        "mid1": {
+          "headerStill": true,
+          "rz": -4,
+          "sx": 0.84,
+          "sy": 1.042,
+          "underVis": true
+        },
+        "mid2": {
+          "progressing": true,
+          "px": 455.2403,
+          "py": -11.4533,
+          "sx": 0.9722
+        },
+        "pass": true,
+        "sameClick": {
+          "px": 444,
+          "underVis": false
+        },
+        "steady": {
+          "getKids": 0,
+          "setPos": 0,
+          "setRot": 0
+        },
+        "structure": {
+          "buttonFixed": true,
+          "cardInSheet": true,
+          "headerFixed": true,
+          "noSemiArtifacts": true,
+          "noUName": true
+        },
+        "zOrder": {
+          "hitPurchase": 96,
+          "s148": 97,
+          "s37": 24,
+          "sheet": 23
+        }
+      },
+      "shop_purchase_never_triggers_anim": {
+        "buyFlow": {
+          "openNoAnim": true,
+          "owned": "持有 2 张",
+          "status": "购买成功",
+          "yesNoAnim": true
+        },
+        "nextSwitch": {
+          "triggered": true,
+          "uOwned": "持有 2 张"
+        },
+        "noPick": {
+          "noAnim": true,
+          "status": "请先选择道具"
+        },
+        "pass": true,
+        "poor": {
+          "noAnim": true,
+          "status": "调查币不足"
+        }
+      }
+    },
+    "pass": true,
+    "schema": "749-paper-anim-v3"
+  }
+}

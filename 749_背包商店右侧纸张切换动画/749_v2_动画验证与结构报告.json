@@ -1,0 +1,201 @@
+{
+  "version": "749_v2",
+  "baseVersion": "748",
+  "baseSha256": "312c06738ae049b27f318f7dafb4e844773249821b7ea4d9ff65f6f339741ef3",
+  "outputPath": "D:\\新建文件夹\\miHoYo Launcher\\qianxing-murdoku\\749_背包商店右侧纸张切换动画\\749_背包商店右侧纸张切换动画_v2.gil",
+  "outputBytes": 7850369,
+  "outputSha256": "0848f8f068c4d6528a196c0eaa61707727ad794b18196be6fd3220e8a9be4e3b",
+  "recordsBefore": 8578,
+  "recordsAfter": 8650,
+  "recordsAdded": 72,
+  "shopMovedControls": 35,
+  "shopFixedHeaderAndButtons": [
+    "s8",
+    "s9",
+    "s37",
+    "s38",
+    "s43..s64",
+    "name",
+    "s71..s74",
+    "cancel",
+    "purchase"
+  ],
+  "shopCardTheme": {
+    "outerBoard": "#ECE2CC",
+    "cardBorder": "#B89872",
+    "cardFace": "#F7F0DF",
+    "cardShadow": "#2A3B2317"
+  },
+  "bagMovedControls": 12,
+  "shopBase": {
+    "cx": 444,
+    "cy": -19,
+    "w": 468,
+    "h": 530
+  },
+  "bagBase": {
+    "cx": 395.6666564941406,
+    "cy": -44,
+    "w": 408.5,
+    "h": 616.3333129882812
+  },
+  "scriptBytesBefore": 835476,
+  "scriptBytesAfter": 858468,
+  "staticGates": {
+    "syntaxPass": true,
+    "newGlobalGetVs748": 0,
+    "newGlobalSetVs748": 0,
+    "worldPosExactMatch": true
+  },
+  "shopColdRender": "[murdoku] ===== 构建标记 v749_v2 / 独立纸区与自然卷曲覆纸动画 =====\r\n[murdoku] 网格视窗：cfg.clues_grid_prefab 没有配置 ⇒ 不启用（继续走老路径；模板索引请填在 main.lua）\r\nCOLD=1644 WRITES=13651 COLD_FINDS=68 FINDS=2892",
+  "animVerification": {
+    "checks": {
+      "bag_paper_anim": {
+        "done": {
+          "curlVis": false,
+          "px": 395.6667,
+          "py": -44,
+          "rz": 0,
+          "underVis": false
+        },
+        "enter": {
+          "title": "调查背包",
+          "underVis": false
+        },
+        "leaveAbort": {
+          "afterCurlVis": false,
+          "afterVis": false,
+          "midBefore": true,
+          "px": 395.6667,
+          "py": -44,
+          "rz": 0
+        },
+        "pass": true,
+        "reenter": {
+          "title": "调查背包",
+          "underVis": false
+        },
+        "steady": {
+          "getKids": 0,
+          "setPos": 0,
+          "setRot": 0
+        },
+        "step1": {
+          "bendVis": true,
+          "curlVis": true,
+          "curlW": 92.7724,
+          "liveTitle": "位置揭示券",
+          "midCurlW": 61.9479,
+          "moved": true,
+          "sx": 0.81,
+          "sy": 1.048,
+          "uTitle": "调查背包",
+          "underVis": true
+        },
+        "step2": {
+          "liveTitle": "线索核验券",
+          "uTitle": "位置揭示券",
+          "underVis": true
+        }
+      },
+      "render_does_not_clobber_anim_transform": {
+        "after": {
+          "px": 472.5881,
+          "py": -6.6718
+        },
+        "before": {
+          "px": 472.5881,
+          "py": -6.6718
+        },
+        "pass": true
+      },
+      "shop_icon_layers_on_under_sheet": {
+        "clueToEmpty": {
+          "liveClue": false,
+          "uClue": true,
+          "uPos": false
+        },
+        "pass": true,
+        "posToClue": {
+          "liveClue": true,
+          "livePos": false,
+          "uClue": false,
+          "uPos": true
+        }
+      },
+      "shop_paper_anim": {
+        "clear": {
+          "endVis": false,
+          "livePrice": "",
+          "uPrice": "3 调查币",
+          "underVis": true
+        },
+        "done": {
+          "curlVis": false,
+          "px": 444,
+          "py": -19,
+          "rz": 0,
+          "underVis": false
+        },
+        "enter": {
+          "px": 444,
+          "py": -19,
+          "underVis": false
+        },
+        "interrupt": {
+          "livePrice": "3 调查币",
+          "moved": true,
+          "uPrice": "6 调查币",
+          "underVis": true
+        },
+        "mid1": {
+          "bendVis": true,
+          "curlVis": true,
+          "curlW": 102.0497,
+          "headerStill": true,
+          "rz": -4.2,
+          "sx": 0.8,
+          "sy": 1.045,
+          "underVis": true
+        },
+        "mid2": {
+          "curlW": 61.9973,
+          "progressing": true,
+          "px": 465.2865,
+          "py": -11.2838
+        },
+        "pass": true,
+        "sameClick": {
+          "px": 444,
+          "underVis": false
+        },
+        "steady": {
+          "getKids": 0,
+          "setPos": 0,
+          "setRot": 0
+        },
+        "structure": {
+          "buttonFixed": true,
+          "cardInSheet": true,
+          "headerFixed": true,
+          "noUName": true
+        },
+        "zOrder": {
+          "hitPurchase": 97,
+          "s148": 98,
+          "s37": 25,
+          "sheet": 24
+        }
+      },
+      "shop_status_text_change_triggers_anim": {
+        "newText": "请先选择道具",
+        "oldText": "",
+        "pass": true,
+        "settled": true,
+        "triggered": true
+      }
+    },
+    "pass": true,
+    "schema": "749-paper-anim-v2"
+  }
+}
