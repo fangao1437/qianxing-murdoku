@@ -199,10 +199,14 @@ if source.get('board'):
         front=mix(float(poses[a]['layer']=='前'),float(poses[b]['layer']=='前'),smooth(t))
         return mix(over(body,layer),over(layer,body),front)
     if source.get('referenceMotion'):
-        # idx55 对应 K2 的肩后平举。深度翻面用水平投影宽度表现，
-        # 起落截面保持直立，避免对已经有朝向的审稿翼面再次求角。
-        names=['K2','K3′','K4′','K4′','K5','K2']
-        times=[0,32,46,76,117,160]
+        # 中间姿态全部保留，避免 K2、K4′、K5 之间直接跳形。
+        # naturalMotion 还会让前后层切换沿同一片连续翼面完成。
+        if source.get('naturalMotion'):
+            names=['K2','A1','K3′','K4′','K4′','B1','B2','K5','C1','C2','K2']
+            times=[0,14,32,46,76,88,102,117,131,145,160]
+        else:
+            names=['K2','K3′','K4′','K4′','K5','K2']
+            times=[0,32,46,76,117,160]
         def projected(k, width):
             # 以肩点为原点做横向缩短。三格以内完全固定，之后连续过渡。
             sx=shoulder[0]+(X-shoulder[0])/width
@@ -222,8 +226,7 @@ if source.get('board'):
             rows=np.unique(yy)
             return rows+.5,np.array([[xx[yy==r].min()+X0,xx[yy==r].max()+X0+1] for r in rows])
         profiles={k:envelope(k) for k in set(names)}
-        def between(a,b,t):
-            if poses[a]['layer']!=poses[b]['layer']:return edge_turn(a,b,t)
+        def natural_between(a,b,t):
             t=smooth(t)
             ra,ea=profiles[a]; rb,eb=profiles[b]
             top=mix(ra[0]-.5,rb[0]-.5,t); bot=mix(ra[-1]+.5,rb[-1]+.5,t)
@@ -234,7 +237,31 @@ if source.get('board'):
             left,right=mix(np.array(edges[0]),np.array(edges[1]),t)
             u=(X-left)/np.maximum(right-left,.01)
             layers=[sample(wing[k],mix(X,l+u*(r-l),bind),mix(Y,sy,bind)) for k,(l,r),sy in zip((a,b),edges,coords)]
-            return over(mix(*layers,t),body)
+            layer=mix(*layers,t)
+            return over(layer,body) if poses[a]['layer']=='前' else over(body,layer)
+
+        def between(a,b,t):
+            if poses[a]['layer']==poses[b]['layer']:
+                return natural_between(a,b,t)
+            if not source.get('naturalMotion'):
+                return edge_turn(a,b,t)
+            raw_t=t
+            t=smooth(t)
+            wa,pa=controls(a); wb,pb=controls(b)
+            va=pa-wa; vb=pb-wb
+            aa,ab=np.arctan2(va[1],va[0]),np.arctan2(vb[1],vb[0])
+            delta=(ab-aa+np.pi)%(2*np.pi)-np.pi
+            pivot=mix(wa,wb,t)
+            def registered(k,w,rot):
+                co,si=np.cos(rot),np.sin(rot);dx=X-pivot[0];dy=Y-pivot[1]
+                sx=w[0]+(co*dx+si*dy); sy=w[1]+(-si*dx+co*dy)
+                return sample(wing[k],mix(X,sx,bind),mix(Y,sy,bind))
+            layer=mix(registered(a,wa,delta*t),registered(b,wb,delta*(t-1)),t)
+            back=over(body,layer); front=over(layer,body)
+            depth=smooth(np.clip((raw_t-.58)/.24,0,1))
+            front_weight=depth if poses[b]['layer']=='前' else 1-depth
+            return mix(back,front,front_weight)
+
     images=[]
     for f in range(times[-1]+1):
         i=min(np.searchsorted(times,f,side='right')-1,len(times)-2);a,b=names[i:i+2]
